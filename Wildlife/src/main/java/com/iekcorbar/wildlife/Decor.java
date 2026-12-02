@@ -88,6 +88,8 @@ final class Decor implements Listener {
         boolean wall;
         String variant = "";
         boolean open;
+        /** Toggleable props (lamps): false while off; saved, the model then gets the _off suffix. */
+        boolean on = true;
         UUID owner;
         /** Free text of the plugin (kiosk price, zoo name, ...). */
         String data = "";
@@ -126,13 +128,15 @@ final class Decor implements Listener {
             String m = variant.isEmpty() ? def.model : variant;
             if (def.connect) return m + "_" + (def.oriented ? modelMask(mask, facing) : mask);
             if (def.openable && open) return m + "_open";
+            if (def.toggle && !on) return m + "_off";
             return m;
         }
 
         String line() {
             return def.id + "|" + x + "|" + y + "|" + z + "|" + facing.name() + "|" + (wall ? "w" : "f") + "|" + (variant.isEmpty() ? "-" : variant)
                     + "|" + (open ? 1 : 0) + "|" + (owner == null ? "-" : owner) + "|"
-                    + (data.isEmpty() ? "-" : Base64.getEncoder().encodeToString(data.getBytes(StandardCharsets.UTF_8)));
+                    + (data.isEmpty() ? "-" : Base64.getEncoder().encodeToString(data.getBytes(StandardCharsets.UTF_8)))
+                    + "|" + (on ? 1 : 0);
         }
     }
 
@@ -489,8 +493,32 @@ final class Decor implements Listener {
                 return;
             }
         }
+        if (r.def.toggle) {
+            toggle(r);
+            p.sendActionBar(Component.text(r.on ? "The lamp is lit." : "The lamp is dark.", NamedTextColor.GOLD));
+            return;
+        }
         if (r.def.use != null && r.def.use.use(this, r, p, hand)) return;
         if (r.def.seat) sit(r, p);
+    }
+
+    /** Right-click flip for a toggleable prop (lamp): light block on/off, model swap, saved with the prop. */
+    void toggle(Prop r) {
+        r.on = !r.on;
+        if (r.def.light > 0 && !r.wall) { // setBase only lights floor mounts; keep toggle consistent
+            int i = r.def.base == DecorDef.Base.LIGHT ? 0 : r.height() - 1;
+            Block part = r.world.getBlockAt(r.x, r.y + i, r.z);
+            if (r.on) {
+                Light l = (Light) Material.LIGHT.createBlockData();
+                l.setLevel(Math.max(1, Math.min(15, r.def.light)));
+                part.setBlockData(l, false);
+            } else if (part.getType() == Material.LIGHT) {
+                part.setType(r.def.base == DecorDef.Base.SOLID ? Material.BARRIER : Material.AIR, false);
+            }
+        }
+        draw(r);
+        save(r);
+        r.world.playSound(r.center(), r.on ? "minecraft:block.lantern.place" : "minecraft:block.lantern.break", 0.9f, r.on ? 1f : 0.8f);
     }
 
     private void sit(Prop r, Player p) {
@@ -670,7 +698,8 @@ final class Decor implements Listener {
                 r.variant = f[6].equals("-") ? "" : f[6];
                 r.open = f[7].equals("1");
                 r.owner = f[8].equals("-") ? null : UUID.fromString(f[8]);
-                r.data = f[9].equals("-") ? "" : new String(Base64.getDecoder().decode(f[9]), StandardCharsets.UTF_8);
+                r.data = f.length > 9 && !f[9].equals("-") ? new String(Base64.getDecoder().decode(f[9]), StandardCharsets.UTF_8) : "";
+                if (f.length > 10) r.on = !f[10].equals("0"); // older lines (9 fields) default to on
                 if (at(r.block()) != null) continue;
                 index(r);
                 loaded.add(r);

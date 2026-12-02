@@ -106,8 +106,8 @@ enum RelicType {
             Base.NONE, 1, 0, "kagami_mochi", null, null, Effect.NONE, Use.NONE, 1f),
     SHIMENAWA(Collection.NEW_YEAR, "Shimenawa", "A sacred rope with paper streamers. Hang it on a wall or ceiling.",
             Base.NONE, 1, 0, "shimenawa_ceiling", "shimenawa", "shimenawa_ceiling", Effect.NONE, Use.NONE, 1f),
-    RED_PAPER_LANTERN(Collection.NEW_YEAR, "Red Paper Lantern", "A chochin for the festival nights.",
-            Base.LIGHT, 1, 12, "red_paper_lantern", null, "red_paper_lantern_hanging", Effect.SWAY, Use.NONE, 1f),
+    RED_PAPER_LANTERN(Collection.NEW_YEAR, "Red Paper Lantern", "A chochin for the festival nights. Right-click to light or douse it; right-click with a dye to change its colour.",
+            Base.LIGHT, 1, 15, "red_paper_lantern", null, "red_paper_lantern_hanging", Effect.SWAY, Use.LANTERN, 1f),
     CONFETTI_CANNON(Collection.NEW_YEAR, "Confetti Cannon", "Right-click. Stand back.",
             Base.NONE, 1, 0, "confetti_cannon", null, null, Effect.NONE, Use.CONFETTI, 1f),
     CHAMPAGNE_TOWER(Collection.NEW_YEAR, "Sparkling Cider Tower", "Take a glass with a right-click; refill it with Sparkling Cider.",
@@ -327,7 +327,7 @@ enum RelicType {
     enum Effect { NONE, SKULL, SWAY, FLAME, GRAVE, GLYPHS, BUBBLES, PULSE, CAGE, ASH, TOTEM, PORTAL, TWINKLE, STEAM, HEARTH, SNOW, TRAIN, CLOCK, HOP, HEART, RAINBOW, SWAP, SPARK, SHISHI, DOLL }
 
     /** What a right-click does (NONE = show the lore line). POSE = wooden dolls swap their pose model. */
-    enum Use { NONE, SEAT, GIFT, CALENDAR, MUSIC, GLOBE, COOKIES, LAUNCH, CLOCK, BELL, CONFETTI, TOWER, EGG, GOLD, HARP, GRAMOPHONE, BONES, TELESCOPE, CANE, BOARD, POSE, WISH, JAR, BIRD, VEND, NOTICE, TANABATA, CHIME, POST, KRAMPUS, CRATE }
+    enum Use { NONE, SEAT, GIFT, CALENDAR, MUSIC, GLOBE, COOKIES, LAUNCH, CLOCK, BELL, CONFETTI, TOWER, EGG, GOLD, HARP, GRAMOPHONE, BONES, TELESCOPE, CANE, BOARD, POSE, WISH, JAR, BIRD, VEND, NOTICE, TANABATA, CHIME, POST, KRAMPUS, CRATE, LANTERN }
 
     final Collection collection;
     final String displayName, lore;

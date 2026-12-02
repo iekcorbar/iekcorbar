@@ -36,6 +36,8 @@ final class DecorDef {
     String group;
     /** Has a closed model and "&lt;model&gt;_open"; open() clears the base blocks for a while. */
     boolean openable;
+    /** Right-click toggles on/off: while off the model gets a "&lt;model&gt;_off" suffix and the light block is removed. */
+    boolean toggle;
     /** May also be mounted on a wall (the clicked side face). */
     boolean wall;
     /** Right-click sits on it. */
@@ -74,6 +76,7 @@ final class DecorDef {
     DecorDef oriented() { oriented = true; return this; }
     DecorDef group(String g) { group = g; return this; }
     DecorDef openable() { openable = true; return this; }
+    DecorDef toggleable() { toggle = true; return this; }
     DecorDef wall() { wall = true; return this; }
     DecorDef seat(float y) { seat = true; seatY = y; return this; }
     DecorDef variants(String... v) { variants = v; return this; }

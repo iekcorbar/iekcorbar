@@ -48,8 +48,8 @@ final class GardenDecor {
                 .hit(0.7f, 1.0f).tick(2, this::splash).recipe(1, Material.STONE, Material.STONE, Material.STONE_SLAB, Material.WATER_BUCKET));
         l.add(new DecorDef("fountain", "Garden Fountain", "A big tiered stone fountain, one and a half times life-size, with running water.")
                 .height(2).scale(1.5f).tick(1, this::fountain).recipe(1, Material.STONE_BRICKS, Material.STONE_BRICKS, Material.STONE_BRICKS, Material.STONE_BRICK_SLAB, Material.WATER_BUCKET));
-        l.add(new DecorDef("garden_lamp", "Garden Lamp", "A little lantern on a post.")
-                .height(2).glow(13).recipe(1, Material.IRON_NUGGET, Material.STICK, Material.STICK, Material.LANTERN));
+        l.add(new DecorDef("garden_lamp", "Garden Lamp", "A lantern on a post. Right-click to light or douse it; a lit one floods the garden with light.")
+                .height(2).glow(15).toggleable().tick(2, this::lamp).recipe(1, Material.IRON_NUGGET, Material.STICK, Material.STICK, Material.LANTERN));
         l.add(new DecorDef("garden_gnome", "Garden Gnome", "Right-click for a word of wisdom.")
                 .use(this::gnome).hit(0.5f, 0.8f).recipe(1, Material.RED_WOOL, Material.CLAY_BALL, Material.CLAY_BALL, Material.WHITE_WOOL, Material.STONE));
         l.add(new DecorDef("scarecrow", "Scarecrow", "Keeps the crows out. Two blocks tall.")
@@ -96,6 +96,16 @@ final class GardenDecor {
     private void mist(Decor d, Decor.Prop p, long tick) {
         p.world.spawnParticle(Particle.FALLING_WATER, p.x + 0.5, p.y + 0.7, p.z + 0.5, 10, 1.2, 0.2, 1.2, 0);
         p.world.spawnParticle(Particle.SPLASH, p.x + 0.5, p.y + 0.5, p.z + 0.5, 4, 0.8, 0.1, 0.8, 0);
+    }
+
+    /** A lit garden lamp flickers: flame above the glass, occasionally a warm ash puff. */
+    private void lamp(Decor d, Decor.Prop p, long tick) {
+        if (!p.on) return;
+        p.world.spawnParticle(Particle.FLAME, p.x + 0.5, p.y + 2.85, p.z + 0.5, 2, 0.09, 0.08, 0.09, 0.01);
+        if (ThreadLocalRandom.current().nextInt(14) == 0) {
+            p.world.spawnParticle(Particle.SMALL_FLAME, p.x + 0.5, p.y + 2.75, p.z + 0.5, 1, 0.05, 0.05, 0.05, 0.02);
+            p.world.playSound(p.center(), "minecraft:block.lantern.hit", 0.25f, 1.2f);
+        }
     }
 
     private static final String[] QUIPS = {

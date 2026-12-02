@@ -14,6 +14,7 @@ PALETTE = {
     "purple": (150, 90, 190), "water": (64, 130, 210), "water_light": (150, 200, 240), "iron": (190, 194, 200), "iron_dark": (96, 100, 108),
     "black": (34, 34, 38), "lantern": (255, 214, 120), "straw": (222, 196, 102), "straw_dark": (176, 148, 66), "orange": (230, 130, 40),
     "skin": (232, 190, 150), "brass": (206, 168, 72), "green": (60, 118, 70), "clay": (150, 84, 56), "brown": (110, 72, 44),
+    "lantern_bright": (255, 238, 176), "flame": (255, 168, 52), "glass_dark": (74, 80, 94),
 }
 FLOWER = {"": ["red", "yellow", "blue"], "_red": ["red", "orange", "pink"], "_yellow": ["yellow", "orange", "white"],
           "_blue": ["blue", "purple", "white"], "_pink": ["pink", "white", "purple"]}
@@ -102,10 +103,24 @@ def build(out):
                           b(4, 22, 4, 12, 23.5, 5, "stone_light"), b(4, 22, 11, 12, 23.5, 12, "stone_light"),
                           b(7, 22, 7, 9, 28, 9, "stone"), b(6, 28, 6, 10, 29, 10, "stone_light"), b(7.5, 29, 7.5, 8.5, 31, 8.5, "water_light")])
 
-    # lamp (2 tall)
-    pk.model("garden_lamp", [b(4.5, 0, 4.5, 11.5, 3, 11.5, "iron_dark"), b(7, 3, 7, 9, 24, 9, "iron_dark"), b(6, 24, 6, 10, 25, 10, "iron"),
-                             b(5, 25, 5, 11, 30, 11, "lantern"), b(4.5, 24.5, 4.5, 11.5, 25.5, 11.5, "black"), b(4.5, 30, 4.5, 11.5, 31.5, 11.5, "black"),
-                             b(7, 31.5, 7, 9, 32, 9, "black"), b(5, 25, 5, 6, 30, 6, "black"), b(10, 25, 5, 11, 30, 6, "black"), b(5, 25, 10, 6, 30, 11, "black"), b(10, 25, 10, 11, 30, 11, "black")])
+    # lamp (2 tall, toggleable): open corner posts so the flame core is visible through the glass;
+    # garden_lamp = lit (bright glass + flame), garden_lamp_off = dark glass and a spent wick.
+    def lamp(on):
+        glass = "lantern_bright" if on else "glass_dark"
+        e = [b(4.5, 0, 4.5, 11.5, 3, 11.5, "iron_dark"), b(7, 3, 7, 9, 24, 9, "iron_dark"), b(6, 24, 6, 10, 24.8, 10, "iron"),
+             b(4.8, 24.8, 4.8, 11.2, 25.6, 11.2, "black")]
+        for (x1, z1, x2, z2) in ((4.8, 4.8, 5.6, 5.6), (10.4, 4.8, 11.2, 5.6), (4.8, 10.4, 5.6, 11.2), (10.4, 10.4, 11.2, 11.2)):
+            e.append(b(x1, 24.8, z1, x2, 30.4, z2, "black"))  # corner posts
+        e += [b(5.7, 25.2, 4.9, 10.3, 29.8, 5.7, glass), b(5.7, 25.2, 10.3, 10.3, 29.8, 11.1, glass),
+              b(4.9, 25.2, 5.7, 5.7, 29.8, 10.3, glass), b(10.3, 25.2, 5.7, 11.1, 29.8, 10.3, glass)]
+        if on:
+            e += [b(6.8, 25.8, 6.8, 9.2, 28.4, 9.2, "flame"), b(7.4, 26.6, 7.4, 8.6, 29.4, 8.6, "lantern_bright")]
+        else:
+            e += [b(6.8, 25.8, 6.8, 9.2, 26.4, 9.2, "glass_dark"), b(7.4, 26.4, 7.4, 8.6, 26.9, 8.6, "iron_dark")]
+        e += [b(4.4, 30, 4.4, 11.6, 31.5, 11.6, "black"), b(7.2, 31.5, 7.2, 8.8, 32, 8.8, "black")]
+        return e
+    pk.model("garden_lamp", lamp(True))
+    pk.model("garden_lamp_off", lamp(False))
 
     # gnome
     pk.model("garden_gnome", [b(5, 0, 5, 7.5, 3, 8, "brown"), b(8.5, 0, 5, 11, 3, 8, "brown"), b(5, 3, 4.5, 11, 9, 9, "blue"), b(4, 5, 5, 5, 8, 8, "skin"), b(11, 5, 5, 12, 8, 8, "skin"),

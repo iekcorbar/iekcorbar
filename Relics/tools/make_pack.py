@@ -922,13 +922,30 @@ def shimenawa(wall=True):
     return e
 
 
-def red_lantern(y=0, rope=False):
-    e = [box(4.5, y + 1, 4.5, 11.5, y + 11, 11.5, "lantern_red"), box(5, y + 0, 5, 11, y + 1, 11, "coal"), box(5, y + 11, 5, 11, y + 12, 11, "coal"),
-         box(4.4, y + 3, 4.4, 11.6, y + 3.4, 11.6, "lantern_red_d"), box(4.4, y + 6, 4.4, 11.6, y + 6.4, 11.6, "lantern_red_d"),
-         box(4.4, y + 9, 4.4, 11.6, y + 9.4, 11.6, "lantern_red_d"), box(7.6, y - 2, 7.6, 8.4, y, 8.4, "gold"), box(7, y - 3, 7, 9, y - 2, 9, "gold")]
+def red_lantern(y=0, rope=False, body="lantern_red", rib="lantern_red_d", tassel="gold"):
+    e = [box(4.5, y + 1, 4.5, 11.5, y + 11, 11.5, body), box(5, y + 0, 5, 11, y + 1, 11, "coal"), box(5, y + 11, 5, 11, y + 12, 11, "coal"),
+         box(4.4, y + 3, 4.4, 11.6, y + 3.4, 11.6, rib), box(4.4, y + 6, 4.4, 11.6, y + 6.4, 11.6, rib),
+         box(4.4, y + 9, 4.4, 11.6, y + 9.4, 11.6, rib), box(7.6, y - 2, 7.6, 8.4, y, 8.4, tassel), box(7, y - 3, 7, 9, y - 2, 9, tassel)]
     if rope:
         e.append(box(7.7, y + 12, 7.7, 8.3, 16, 8.3, "coal"))
     return e
+
+
+# Red Paper Lantern variants: five paper colours, each lit (bright paper, saturated ribs) or doused
+# (dark paper, soot ribs, bronze tassel). Lit ones also get in-display light from the Java side.
+CHOCHIN = {"": ("lantern_red", "lantern_red_d"), "_gold": ("gold", "gold_d"), "_pink": ("xpink", "xpink_d"),
+           "_white": ("washi", "washi_d"), "_indigo": ("xblue", "xblue_d")}
+
+
+def chochin_models():
+    out = {}
+    for suf, (body, _) in CHOCHIN.items():
+        stem = "red_paper_lantern" + suf
+        out[stem] = lambda y=3, b=body + "_l", r=body: red_lantern(y, False, b, r)
+        out[stem + "_hanging"] = lambda y=2, b=body + "_l", r=body: red_lantern(y, True, b, r)
+        out[stem + "_off"] = lambda y=3, b=body + "_d", r="soot": red_lantern(y, False, b, r, "bronze")
+        out[stem + "_hanging_off"] = lambda y=2, b=body + "_d", r="soot": red_lantern(y, True, b, r, "bronze")
+    return out
 
 
 def confetti_cannon():
@@ -974,7 +991,7 @@ NEWYEAR = {
     "countdown_board": lambda: countdown_board(False), "countdown_board_wall": lambda: countdown_board(True),
     "firework_launcher": launcher, "countdown_clock": countdown_clock, "temple_bell": temple_bell, "kagami_mochi": kagami_mochi,
     "shimenawa": lambda: shimenawa(True), "shimenawa_ceiling": lambda: shimenawa(False),
-    "red_paper_lantern": lambda: red_lantern(3), "red_paper_lantern_hanging": lambda: red_lantern(2, True),
+    "red_paper_lantern": lambda: red_lantern(3), "red_paper_lantern_hanging": lambda: red_lantern(2, True), **chochin_models(),
     "confetti_cannon": confetti_cannon, "champagne_tower": lambda: champagne_tower(14), "champagne_tower_half": lambda: champagne_tower(6),
     "champagne_tower_empty": lambda: champagne_tower(0), "new_year_garland": lambda: garland(True), "new_year_garland_b": lambda: garland(False),
     "sparkler": lambda: [box(7.7, 0, 7.7, 8.3, 9, 8.3, "iron_d"), box(7.5, 9, 7.5, 8.5, 14, 8.5, "ash"), box(7.2, 13, 7.2, 8.8, 14.5, 8.8, "flame_core")],

@@ -116,6 +116,10 @@ final class Relics implements Listener {
             };
             if (m == null) m = type.floor; // no model of its own for this face: the floor model, tilted by transform()
             if (type == RelicType.WARDING_TOTEM && lit) m = "warding_totem_lit";
+            if (type == RelicType.RED_PAPER_LANTERN) { // toggleable festival chochin in five paper colours
+                m = "red_paper_lantern" + (variant.isEmpty() || variant.equals("red") ? "" : "_" + variant)
+                        + (mount.equals("ceiling") ? "_hanging" : "") + (lit ? "" : "_off"); // names match make_pack.py's chochin_models()
+            }
             if ((type == RelicType.GIFT_BOX || type == RelicType.EASTER_EGG || type == RelicType.GIANT_CANDY_CANE
                     || type == RelicType.BLOOD_TOKEN) && !variant.isEmpty()) m = variant;
             if (type == RelicType.COOKIE_PLATE) m = count > 3 ? "cookie_plate" : count > 0 ? "cookie_plate_3" : "cookie_plate_0";
@@ -517,6 +521,7 @@ final class Relics implements Listener {
         Relic r = new Relic(target.getWorld(), target.getX(), target.getY(), target.getZ(), t, mount, facing);
         r.staffPlaced = p.hasPermission("relics.admin"); // what staff places, players can never break
         if (t == RelicType.COOKIE_PLATE) r.count = 6;
+        if (t == RelicType.RED_PAPER_LANTERN) r.lit = true; // a freshly hung chochin burns bright
         if (t == RelicType.GINGERBREAD_HOUSE) r.count = 6;
         if (t == RelicType.CHAMPAGNE_TOWER) r.count = 14;
         if (t == RelicType.EASTER_EGG) {
@@ -631,6 +636,7 @@ final class Relics implements Listener {
         BlockFace f = p.getFacing().getOppositeFace();
         Location at = p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(2.5));
         Relic fake = new Relic(p.getWorld(), at.getBlockX(), at.getBlockY(), at.getBlockZ(), t, "floor", f);
+        if (t == RelicType.RED_PAPER_LANTERN) fake.lit = true; // menus preview the lit chochin
         ItemDisplay d = p.getWorld().spawn(at.clone(), ItemDisplay.class, e -> {
             e.setPersistent(false);
             e.getPersistentDataContainer().set(tagKey, PersistentDataType.BYTE, (byte) 1);
@@ -670,6 +676,7 @@ final class Relics implements Listener {
             d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
             d.setTransformation(transform(r, 0));
             if (r.type == RelicType.WARDING_TOTEM && r.lit) d.setBrightness(new Display.Brightness(15, 15));
+            if (r.type == RelicType.RED_PAPER_LANTERN && r.lit) d.setBrightness(new Display.Brightness(15, 15)); // the paper glows from within
             if (r.type.effect == RelicType.Effect.TWINKLE) d.setBrightness(new Display.Brightness(12, 15)); // lights glow
         });
         if (r.type.base != RelicType.Base.SOLID) {
@@ -917,6 +924,7 @@ final class Relics implements Listener {
                     r.count = Integer.parseInt(f[7]);
                     if (Relic.remembersTune(r.type)) r.tune = Math.max(0, r.count);
                     if (r.type.use == RelicType.Use.POSE) r.twinkle = r.count == 1;   // the dolls keep their pose across reloads
+                    if (r.type.use == RelicType.Use.LANTERN) r.lit = r.count != 1;     // the count column stores 1 = doused (old lines: lit)
                     r.owner = f[8].equals("-") ? null : UUID.fromString(f[8]);
                     r.readGift(f[9]);
                 }
@@ -1162,6 +1170,19 @@ final class Relics implements Listener {
         };
     }
 
+    /** Red Paper Lantern: which dye paints which paper colour (stored as a variant word). */
+    private static String chochinColour(Material dye) {
+        if (dye == null) return null;
+        return switch (dye) {
+            case RED_DYE -> "red";
+            case ORANGE_DYE, YELLOW_DYE, GOLD_INGOT -> "gold";
+            case PINK_DYE, MAGENTA_DYE, CHERRY_SAPLING -> "pink";
+            case BONE_MEAL, WHITE_DYE, LIGHT_GRAY_DYE -> "white";
+            case BLUE_DYE, LIGHT_BLUE_DYE, CYAN_DYE -> "indigo";
+            default -> null;
+        };
+    }
+
     private final Map<UUID, Relic> seats = new HashMap<>();
 
     private final Map<UUID, long[]> jokeClicks = new HashMap<>(); // count, last click (ms)
@@ -1215,6 +1236,33 @@ final class Relics implements Listener {
                 r.count = r.twinkle ? 1 : 0;   // persisted in the line's count column
                 r.display.setItemStack(look(r.model()));
                 r.world.playSound(r.center(), "minecraft:block.wood.place", 0.7f, r.twinkle ? 1.3f : 0.9f);
+                markDirty(r);
+            }
+            case LANTERN -> {
+                String col = chochinColour(hand == null ? null : hand.getType());
+                if (col != null) {
+                    if (col.equals(r.variant.isEmpty() ? "red" : r.variant)) return;
+                    r.variant = col.equals("red") ? "" : col;
+                    relook(r);
+                    r.world.playSound(r.center(), "minecraft:item.dye.use", 0.8f, 1f);
+                    p.sendActionBar(Component.text("The paper turns " + col + ".", NamedTextColor.GOLD));
+                    markDirty(r);
+                    return;
+                }
+                r.lit = !r.lit;
+                r.count = r.lit ? 0 : 1;   // the count column stores 1 = doused
+                Block base = r.world.getBlockAt(r.x, r.y, r.z);
+                if (r.lit) {
+                    Light l = (Light) Material.LIGHT.createBlockData();
+                    l.setLevel(Math.max(1, Math.min(15, r.type.light)));
+                    base.setBlockData(l, false);
+                } else if (base.getType() == Material.LIGHT) {
+                    base.setType(Material.BARRIER, false);
+                }
+                draw(r); // not just relook: the display gains or loses its glow brightness
+                r.world.playSound(r.center(), r.lit ? "minecraft:block.lantern.place" : "minecraft:block.lantern.break", 0.9f, r.lit ? 1.1f : 0.8f);
+                if (r.lit) r.world.spawnParticle(Particle.FLAME, r.center().add(0, 0.35, 0), 3, 0.08, 0.08, 0.08, 0.01);
+                p.sendActionBar(Component.text(r.lit ? "The lantern glows." : "The lantern is dark.", NamedTextColor.GOLD));
                 markDirty(r);
             }
             case CALENDAR -> advent(p);
