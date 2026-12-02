@@ -13,7 +13,7 @@ music-radius: 64
 
 # When locked gift boxes may be opened, as "MM-DD to MM-DD" in the timezone above (a bare day repeats every
 # month, "any" is always open - handy to test the whole secret santa flow outside December). Default: Christmas.
-gift-window: "12-24 to 12-26"
+gift-window: "12-23 to 12-27"
 
 # Relics are NEVER craftable (0.7.11 owner decision): every relic is won in crates or given at events.
 # The legacy crafting.<id> keys below are ignored by the code now - kept only for old-config compatibility.

@@ -31,7 +31,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * The Gift Box, the big version: right-click an empty box and you get a container of nine slots to fill with
  * presents, a button to change the wrapping and a button to lock it. Locking asks for one player name in chat
  * and stores their UUID, so a renamed player still gets their gift. A locked box is frozen: nobody can open it
- * or break it outside the gift window (config gift-window, default 24-26 December) - and then only the recipient, never the one who wrapped it (that stays
+ * or break it outside the gift window (config gift-window, default 23-27 December) - and then only the recipient, never the one who wrapped it (that stays
  * true inside the period too, just like the old box: you cannot open your own present).
  */
 final class Gifts implements Listener {
@@ -65,7 +65,7 @@ final class Gifts implements Listener {
     }
 
     private boolean windowAlways() {
-        return "any".equalsIgnoreCase(plugin.getConfig().getString("gift-window", "12-24 to 12-26").trim());
+        return "any".equalsIgnoreCase(plugin.getConfig().getString("gift-window", "12-23 to 12-27").trim());
     }
 
     int[] windowFrom() {
@@ -77,7 +77,7 @@ final class Gifts implements Listener {
     }
 
     private String spec(boolean from) {
-        String w = plugin.getConfig().getString("gift-window", "12-24 to 12-26").trim();
+        String w = plugin.getConfig().getString("gift-window", "12-23 to 12-27").trim();
         String[] parts = w.split("\\s+to\\s+");
         if (parts.length == 1) parts = w.split("\\s*-\\s*");
         return (from || parts.length < 2 ? parts[0] : parts[1]).trim();
@@ -90,7 +90,7 @@ final class Gifts implements Listener {
             if (md.length == 2) return new int[]{Integer.parseInt(md[0]), Integer.parseInt(md[1])};
             if (md.length == 1) return new int[]{0, Integer.parseInt(md[0])};
         } catch (NumberFormatException ignored) { }
-        return new int[]{12, 24};   // the default start; christmasNow falls back to Christmas on garbage
+        return new int[]{12, 23};   // the default start; christmasNow falls back to Christmas on garbage
     }
 
     private static int rank(int month, int day) {
@@ -99,7 +99,7 @@ final class Gifts implements Listener {
 
     /** Human label for the messages: "24-26 December", or the raw text in an odd shape, or "any day (test mode)". */
     String window() {
-        if (windowAlways()) return "any day (test mode - set gift-window back to '12-24 to 12-26' when done)";
+        if (windowAlways()) return "any day (test mode - set gift-window back to '12-23 to 12-27' when done)";
         int[] a = windowFrom(), b = windowUntil();
         java.util.function.IntFunction<String> mon = m -> java.time.Month.of(m).getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH);
         if (a[0] == 0 && b[0] == 0) return "every month on day " + a[1] + "-" + b[1] + " (test mode)";
