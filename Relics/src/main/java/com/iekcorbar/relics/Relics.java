@@ -1492,10 +1492,7 @@ final class Relics implements Listener {
                 found = found.isEmpty() ? id : found + "," + id;
                 p.getPersistentDataContainer().set(k, PersistentDataType.STRING, found);
                 List<String> pool = plugin.getConfig().getStringList("easter.egg-rewards");
-                if (!pool.isEmpty()) {
-                    ItemStack it = plugin.reward(pool.get(ThreadLocalRandom.current().nextInt(pool.size())));
-                    if (it != null) for (ItemStack left : p.getInventory().addItem(it).values()) p.getWorld().dropItemNaturally(p.getLocation(), left);
-                }
+                if (!pool.isEmpty()) plugin.give(p, pool.get(ThreadLocalRandom.current().nextInt(pool.size())));
                 int n = found.split(",").length;
                 r.world.spawnParticle(Particle.HAPPY_VILLAGER, r.center(), 12, 0.3, 0.3, 0.3, 0);
                 p.playSound(r.center(), "relics:egg.found", 1f, 1f);
@@ -1519,10 +1516,7 @@ final class Relics implements Listener {
                     return;
                 }
                 p.getPersistentDataContainer().set(k, PersistentDataType.STRING, today);
-                for (String spec : plugin.getConfig().getStringList("st-patricks.pot-of-gold")) {
-                    ItemStack it = plugin.reward(spec);
-                    if (it != null) for (ItemStack left : p.getInventory().addItem(it).values()) p.getWorld().dropItemNaturally(p.getLocation(), left);
-                }
+                for (String spec : plugin.getConfig().getStringList("st-patricks.pot-of-gold")) plugin.give(p, spec);
                 r.world.playSound(r.center(), "relics:gold.jingle", 1f, 1f);
                 r.world.spawnParticle(Particle.WAX_ON, r.center().add(0, 0.5, 0), 15, 0.3, 0.3, 0.3, 0.1);
             }
@@ -1760,10 +1754,7 @@ final class Relics implements Listener {
         }
         p.getPersistentDataContainer().set(k, PersistentDataType.LONG, opened | (1L << day));
         List<String> rewards = plugin.getConfig().getStringList("advent-calendar.rewards." + day);
-        for (String spec : rewards) {
-            ItemStack it = plugin.reward(spec);
-            if (it != null) for (ItemStack left : p.getInventory().addItem(it).values()) p.getWorld().dropItemNaturally(p.getLocation(), left);
-        }
+        for (String spec : rewards) plugin.give(p, spec);
         p.playSound(p.getLocation(), "relics:advent.open", 1f, 1f);
         p.sendMessage(Component.text(day == 25 ? "Merry Christmas! The last door is open." : "Door " + day + " is open - see you tomorrow!", NamedTextColor.GOLD));
     }

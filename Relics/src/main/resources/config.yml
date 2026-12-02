@@ -100,34 +100,35 @@ discs:
 
 
 # Xmas Town advent calendar: what each door gives (1-24 December, 25 = Christmas Day).
-# Items: "<MATERIAL> [amount]" or "relics:<relic or food id> [amount]" (see /relics list).
+# Items: "<MATERIAL> [amount]", "relics:<relic or food id> [amount]" (see /relics list)
+# or "money:<amount>" - coins straight into the player's Vault wallet.
 advent-calendar:
   rewards:
-    1: ["relics:candy_cane 3"]
-    2: ["relics:gingerbread_cookie 6"]
-    3: ["GOLD_NUGGET 9"]
-    4: ["relics:hot_chocolate 2"]
-    5: ["relics:string_lights 4"]
-    6: ["COOKIE 8", "relics:candy_cane 2"]
-    7: ["relics:gift_box 2"]
-    8: ["EMERALD 2"]
-    9: ["relics:mulled_cider 2"]
-    10: ["relics:snow_lantern"]
-    11: ["FIREWORK_ROCKET 8"]
-    12: ["relics:christmas_stollen 2"]
-    13: ["relics:steam_lantern"]
-    14: ["GOLD_INGOT 2"]
-    15: ["relics:toy_train"]
-    16: ["relics:gingerbread_cookie 12"]
-    17: ["relics:kadomatsu"]
-    18: ["EMERALD 4"]
-    19: ["relics:snow_globe"]
-    20: ["relics:hot_chocolate 3", "relics:candy_cane 3"]
+    1: ["relics:candy_cane 3", "money:15"]
+    2: ["EXPERIENCE_BOTTLE 4"]
+    3: ["money:60", "SNOWBALL 16"]
+    4: ["relics:hot_chocolate 2", "COOKIES 6"]
+    5: ["NAME_TAG"]
+    6: ["relics:gingerbread_cookie 6", "money:25"]
+    7: ["EMERALD 3", "GOLDEN_CARROT 4"]
+    8: ["FIREWORK_ROCKET 8", "money:30"]
+    9: ["relics:mulled_cider 2", "GLASS_BOTTLE 4"]
+    10: ["SADDLE", "money:40"]
+    11: ["PUMPKIN_PIE 4", "CAKE"]
+    12: ["relics:christmas_stollen 2", "EXPERIENCE_BOTTLE 6"]
+    13: ["money:100", "AMETHYST_SHARD 6"]
+    14: ["GOLD_INGOT 2", "relics:candy_cane 3"]
+    15: ["LEAD 2", "GLOW_INK_SAC 2"]
+    16: ["relics:gingerbread_cookie 12", "money:50"]
+    17: ["TOTEM_OF_UNDYING", "money:25"]
+    18: ["EMERALD 5", "SOUL_TORCH 6"]
+    19: ["SNOW_BLOCK 8", "relics:hot_chocolate 2"]
+    20: ["relics:hot_chocolate 3", "relics:candy_cane 3", "money:40"]
     21: ["relics:plum_pudding", "relics:hot_chocolate 2"]
-    22: ["DIAMOND"]
-    23: ["relics:music_box"]
-    24: ["relics:christmas_tree", "relics:gift_box 3"]
-    25: ["relics:cookie_plate", "DIAMOND 2", "FIREWORK_ROCKET 16"]
+    22: ["DIAMOND", "FIREWORK_ROCKET 8"]
+    23: ["money:150", "EXPERIENCE_BOTTLE 8"]
+    24: ["relics:christmas_tree", "DIAMOND 2", "money:200"]
+    25: ["relics:cookie_plate", "DIAMOND 2", "FIREWORK_ROCKET 16", "money:500"]
 
 # Easter egg hunt: what finding an egg gives (one random line). Each player can find each egg once.
 easter:

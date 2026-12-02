@@ -247,6 +247,54 @@ public final class RelicsPlugin extends JavaPlugin implements TabExecutor {
         return discs;
     }
 
+    /**
+     * Hand out one reward spec to a player: "money:&lt;amount&gt;" deposits into the Vault wallet
+     * (reflection, same trick as Gouw - fails soft when no economy plugin is present), anything
+     * else is an item spec (see {@link #reward}) added to the inventory, dropping the overflow.
+     */
+    boolean give(Player p, String spec) {
+        String s = spec == null ? "" : spec.trim();
+        if (s.toLowerCase(Locale.ROOT).startsWith("money:")) {
+            try {
+                double amount = Double.parseDouble(s.substring(6).trim());
+                Object eco = economy();
+                if (eco == null) {
+                    getLogger().warning("money: reward but no Vault economy on the server - skipped");
+                    return false;
+                }
+                Object r = economyInterface(eco).getMethod("depositPlayer", org.bukkit.OfflinePlayer.class, double.class).invoke(eco, p, amount);
+                if (!(boolean) r.getClass().getMethod("transactionSuccess").invoke(r)) return false;
+                p.sendMessage(Component.text("+" + (amount == Math.rint(amount) ? (long) amount : amount) + " in your wallet!", NamedTextColor.GOLD));
+                return true;
+            } catch (NumberFormatException | ReflectiveOperationException bad) {
+                getLogger().warning("Bad money reward in config: '" + spec + "' - skipped");
+                return false;
+            }
+        }
+        ItemStack it = reward(s);
+        if (it == null) return false;
+        for (ItemStack left : p.getInventory().addItem(it).values()) p.getWorld().dropItemNaturally(p.getLocation(), left);
+        return true;
+    }
+
+    private static Object economy() {
+        try {
+            Class<?> c = Class.forName("net.milkbowl.vault.economy.Economy");
+            var rsp = Bukkit.getServicesManager().getRegistration(c);
+            return rsp == null ? null : rsp.getProvider();
+        } catch (ClassNotFoundException ex) {
+            return null;
+        }
+    }
+
+    /** Vault proxies the provider behind its own class - the Economy methods live on the interface. */
+    private static Class<?> economyInterface(Object eco) throws ClassNotFoundException {
+        for (Class<?> c = eco.getClass(); c != null; c = c.getSuperclass())
+            for (Class<?> i : c.getInterfaces())
+                if (i.getName().equals("net.milkbowl.vault.economy.Economy")) return i;
+        return eco.getClass();
+    }
+
     /** An item spec from the config: "relics:&lt;relic or treat id&gt; [amount]" or "&lt;MATERIAL&gt; [amount]". */
     org.bukkit.inventory.ItemStack reward(String spec) {
         String[] p = spec.trim().split("\\s+");
