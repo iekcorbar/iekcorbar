@@ -41,6 +41,7 @@ import {
   Wine,
   PawPrint,
   Trophy,
+  BarChart3,
   HeartHandshake,
   Apple,
   Smartphone,
@@ -900,6 +901,7 @@ export default function ClientProviders({ children }) {
                     ...(navIsStaff ? [{ href: '/updates', label: 'Updates', icon: Sparkles, match: (p) => p.startsWith('/updates') }] : []),
                     { href: '/rules', label: 'Rules', icon: Shield, match: (p) => p === '/rules' },
                     { href: '/events', label: 'Events', icon: Calendar, match: (p) => p.startsWith('/events') },
+                    { href: '/polls', label: 'Polls', icon: BarChart3, match: (p) => p.startsWith('/polls') },
                     { href: '/calendar', label: 'Calendar', icon: CalendarDays, match: (p) => p.startsWith('/calendar') },
                     { href: '/whats-new', label: "What's New", icon: Sparkles, match: (p) => p.startsWith('/whats-new') },
                     { href: '/projects', label: 'Projects', icon: Hammer, match: (p) => p.startsWith('/projects') },
@@ -1118,6 +1120,7 @@ export default function ClientProviders({ children }) {
                 ...(navIsStaff ? [{ href: '/updates', label: 'Updates', icon: Sparkles, match: (p) => p.startsWith('/updates') }] : []),
                 { href: '/rules', label: 'Rules', icon: Shield, match: (p) => p === '/rules' },
                 { href: '/events', label: 'Events', icon: Calendar, match: (p) => p.startsWith('/events') },
+                { href: '/polls', label: 'Polls', icon: BarChart3, match: (p) => p.startsWith('/polls') },
                 { href: '/calendar', label: 'Calendar', icon: CalendarDays, match: (p) => p.startsWith('/calendar') },
                 { href: '/whats-new', label: "What's New", icon: Sparkles, match: (p) => p.startsWith('/whats-new') },
                 { href: '/projects', label: 'Projects', icon: Hammer, match: (p) => p.startsWith('/projects') },
@@ -1310,6 +1313,7 @@ export default function ClientProviders({ children }) {
                   <li><Link href="/" className="hover:text-sp-copper transition-colors">Home Dashboard</Link></li>
                   <li><Link href="/wiki" className="hover:text-sp-copper transition-colors">Wiki Chronicles</Link></li>
                   <li><Link href="/events" className="hover:text-sp-copper transition-colors">Calendar & Events</Link></li>
+                  <li><Link href="/polls" className="hover:text-sp-copper transition-colors">Community Polls</Link></li>
                   <li><Link href="/profile" className="hover:text-sp-copper transition-colors">Player Profile</Link></li>
                 </ul>
               </div>

@@ -38,12 +38,10 @@ export default function EventsClient() {
   const [events, setEvents] = useState([]);
   const [registrations, setRegistrations] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [polls, setPolls] = useState([]);
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0, active: false });
   const [showWarningModal, setShowWarningModal] = useState(false);
   const [pendingEventId, setPendingEventId] = useState(null);
   const [registerError, setRegisterError] = useState('');
-  const [pollError, setPollError] = useState('');
 
   // Event times are Dutch wall-clock times and are ALWAYS shown in
   // Europe/Amsterdam - deliberately not the viewer's browser timezone (a
@@ -80,7 +78,6 @@ export default function EventsClient() {
 
   useEffect(() => {
     fetchEvents();
-    fetchPolls();
   }, []);
 
   async function fetchEvents() {
@@ -131,54 +128,8 @@ export default function EventsClient() {
     setTimeout(() => setCopiedId(prev => (prev === event.id ? null : prev)), 1500);
   };
 
-  async function fetchPolls() {
-    try {
-      const res = await fetch('/api/polls');
-      const data = await res.json();
-      setPolls(data.polls || []);
-    } catch (err) {
-      console.error(err);
-    }
-  }
-
-  const handleVote = async (pollId, optionIndex) => {
-    if (!user) {
-      setIsLoginOpen(true);
-      return;
-    }
-    setPollError('');
-    try {
-      const res = await fetch('/api/polls', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        // Voting is keyed by email + the request's own IP (checked
-        // server-side) — no Minecraft IGN link required to vote.
-        body: JSON.stringify({
-          action: 'vote',
-          pollId,
-          optionIndex,
-          email: user.email
-        })
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setPolls(data.polls);
-      } else if (res.status === 409) {
-        // Already voted — not really an error, just re-sync so the UI
-        // flips to the results view instead of leaving the button live.
-        if (data.polls) setPolls(data.polls);
-        setPollError(data.error || "You've already voted in this poll.");
-      } else {
-        setPollError(data.error || 'Failed to submit vote.');
-      }
-    } catch (err) {
-      setPollError('Network error. Please try again.');
-    }
-  };
-
   const eventsList = Array.isArray(events) ? events : [];
   const registrationsList = Array.isArray(registrations) ? registrations : [];
-  const pollsList = Array.isArray(polls) ? polls : [];
 
   // Calculate Countdown to nearest future event
   useEffect(() => {
@@ -384,14 +335,9 @@ export default function EventsClient() {
         </section>
       )}
 
-      {/* MAIN CONTAINER */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-
-
-        {/* LIST OF EVENTS */}
-        <div className="lg:col-span-2 space-y-6">
-          {registerError && (
+      {/* LIST OF EVENTS */}
+      <div className="space-y-6">
+        {registerError && (
             <div className="bg-crimson/10 border border-crimson/40 text-rose-300 text-xs px-4 py-3 rounded-lg flex items-start justify-between gap-3">
               <span>{registerError}</span>
               <button onClick={() => setRegisterError('')} className="text-rose-300/60 hover:text-white cursor-pointer shrink-0">
@@ -511,87 +457,6 @@ export default function EventsClient() {
               })}
             </div>
           )}
-        </div>
-
-        {/* SIDEBAR: COMMUNITY DECISIONS & POLLS */}
-        <div className="lg:col-span-1 space-y-6">
-          <div className="bg-sp-dark border-2 border-sp-bronze/70 p-5 rounded-xl space-y-4 steampunk-border shadow-xl">
-            <h3 className="font-serif text-lg text-sp-gold uppercase tracking-wider border-b border-sp-bronze/25 pb-2 flex items-center gap-2">
-              <Users className="w-5 h-5 text-sp-copper" /> Community Decisions
-            </h3>
-            <p className="text-xs text-text-warm/75 leading-relaxed">
-              Every vote fuels the steam engine. Help steer our server by casting your ballot.
-            </p>
-
-            {pollError && (
-              <div className="text-[11px] text-rose-300 bg-crimson/10 border border-crimson/30 rounded-md px-3 py-2">
-                {pollError}
-              </div>
-            )}
-
-            {pollsList.length === 0 ? (
-              <div className="text-center py-6 text-text-warm/40 text-xs italic">
-                No active decisions in transmission.
-              </div>
-            ) : (
-              <div className="space-y-6">
-                {pollsList.map((poll) => {
-                  const totalVotes = poll.options.reduce((sum, opt) => sum + (opt.votes || 0), 0);
-                  const hasVoted = user && poll.voters && poll.voters.includes(user.email);
-
-                  return (
-                    <div key={poll.id} className="bg-neutral-950/40 p-4 border border-sp-bronze/30 rounded-lg space-y-3">
-                      <h4 className="text-xs font-bold text-white leading-relaxed">
-                        {poll.question}
-                      </h4>
-
-                      <div className="space-y-2">
-                        {poll.options.map((option, optIdx) => {
-                          const votes = option.votes || 0;
-                          const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
-
-                          if (hasVoted) {
-                            return (
-                              <div key={optIdx} className="space-y-1">
-                                <div className="flex justify-between text-[10px] text-text-warm/80">
-                                  <span className="font-semibold">{option.text}</span>
-                                  <span>{votes} votes ({pct}%)</span>
-                                </div>
-                                <div className="w-full bg-neutral-900 h-2 rounded-full overflow-hidden border border-sp-bronze/20">
-                                  <div 
-                                    className="bg-sp-gold h-full rounded-full transition-all duration-500" 
-                                    style={{ width: `${pct}%` }}
-                                  />
-                                </div>
-                              </div>
-                            );
-                          }
-
-                          return (
-                            <button
-                              key={optIdx}
-                              onClick={() => handleVote(poll.id, optIdx)}
-                              className="w-full text-left px-3 py-2 text-xs bg-neutral-900 hover:bg-sp-bronze/20 border border-sp-bronze/40 hover:border-sp-gold/60 rounded-md text-text-warm/90 hover:text-white transition-all cursor-pointer flex justify-between items-center group/opt"
-                            >
-                              <span>{option.text}</span>
-                              <span className="opacity-0 group-hover/opt:opacity-100 text-[10px] text-sp-gold font-bold transition-opacity uppercase font-mono">&bull; Vote</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <div className="flex justify-between items-center text-[9px] text-text-warm/40 pt-1 border-t border-sp-bronze/10">
-                        <span>Total: {totalVotes} votes</span>
-                        {hasVoted && <span className="text-sp-gold font-semibold uppercase">Ballot Registered</span>}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-
       </div>
 
       {/* RSVP Warning Modal */}

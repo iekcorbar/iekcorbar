@@ -387,6 +387,51 @@ function shortText(text, max = 60) {
   return t.length > max ? `${t.slice(0, max - 1)}…` : t;
 }
 
+// Poll options used to be a plain array of { text, votes } in `options_json`.
+// Multi-select polls need two extra settings, so new rows use an object
+// { options, allowMultiple, maxSelections } in that SAME column — no DB schema
+// change, and existing rows (still arrays) keep working. maxSelections 0 means
+// "any number of options" and is only meaningful when allowMultiple is true.
+function parsePollOptions(raw) {
+  let parsed;
+  try { parsed = JSON.parse(raw || '[]'); } catch { parsed = []; }
+  const shape = Array.isArray(parsed) ? { options: parsed } : (parsed && typeof parsed === 'object' ? parsed : {});
+  const options = Array.isArray(shape.options) ? shape.options : [];
+  const allowMultiple = !!shape.allowMultiple;
+  let maxSelections = Number(shape.maxSelections);
+  if (!Number.isFinite(maxSelections) || maxSelections < 1) maxSelections = 0;
+  if (allowMultiple && maxSelections) maxSelections = Math.min(Math.floor(maxSelections), options.length);
+  return { options, allowMultiple, maxSelections: allowMultiple ? maxSelections : 0 };
+}
+
+function pollOptionsJson(poll, previousOptions = []) {
+  const options = (poll.options || []).map(opt => {
+    if (typeof opt === 'string') {
+      const previous = (previousOptions || []).find(o => o.text === opt);
+      return { text: opt, votes: previous?.votes || 0 };
+    }
+    return opt;
+  });
+  const allowMultiple = !!poll.allowMultiple;
+  let maxSelections = Number(poll.maxSelections);
+  if (!Number.isFinite(maxSelections) || maxSelections < 1) maxSelections = 0;
+  if (allowMultiple && maxSelections) maxSelections = Math.min(Math.floor(maxSelections), options.length);
+  return JSON.stringify({ options, allowMultiple, maxSelections: allowMultiple ? maxSelections : 0 });
+}
+
+// Server-side guard for a submitted ballot: unique, in-range indices, and
+// no more than the poll allows (exactly one for a single-choice poll).
+function normalizePollChoice(shape, rawIndices) {
+  const indices = [...new Set((Array.isArray(rawIndices) ? rawIndices : [rawIndices])
+    .map(i => Number(i)).filter(i => Number.isInteger(i)))];
+  const options = Array.isArray(shape?.options) ? shape.options : [];
+  if (!indices.length || !options.length) return null;
+  if (indices.some(i => i < 0 || i >= options.length)) return null;
+  if (!shape.allowMultiple && indices.length !== 1) return null;
+  if (shape.allowMultiple && shape.maxSelections > 0 && indices.length > shape.maxSelections) return null;
+  return indices;
+}
+
 // Push copy per content type: an inviting title/body plus up to two action
 // buttons shown on the Android notification (see PushService.java in the app
 // project). "signup=1" deep links make the events/projects pages open the
@@ -3912,31 +3957,38 @@ export const db = {
     try {
       const rows = await query('SELECT id, question, options_json as optionsJson, voters_json as votersJson FROM polls ORDER BY id DESC');
       if (rows && rows.length > 0) {
-        return rows.map(r => ({
-          id: String(r.id),
-          question: r.question,
-          options: JSON.parse(r.optionsJson || '[]'),
-          voters: JSON.parse(r.votersJson || '[]')
-        }));
+        return rows.map(r => {
+          const { options, allowMultiple, maxSelections } = parsePollOptions(r.optionsJson);
+          let voters = [];
+          try { voters = JSON.parse(r.votersJson || '[]'); } catch { /* empty */ }
+          return { id: String(r.id), question: r.question, options, voters, allowMultiple, maxSelections };
+        });
       }
     } catch { /* fallback */ }
     const fb = readFallbackJson();
-    return fb.polls || [];
+    return (fb.polls || []).map(p => {
+      const options = Array.isArray(p.options) ? p.options : [];
+      const allowMultiple = !!p.allowMultiple;
+      let maxSelections = Number(p.maxSelections);
+      if (!Number.isFinite(maxSelections) || maxSelections < 1) maxSelections = 0;
+      if (allowMultiple && maxSelections) maxSelections = Math.min(Math.floor(maxSelections), options.length);
+      return { ...p, options, allowMultiple, maxSelections: allowMultiple ? maxSelections : 0 };
+    });
   },
 
   savePoll: async (poll) => {
-    const formattedOptions = (poll.options || []).map(opt => 
-      typeof opt === 'string' ? { text: opt, votes: 0 } : opt
-    );
-
     try {
       if (poll.id) {
-        await query('UPDATE polls SET question = ?, options_json = ? WHERE id = ?', [poll.question, JSON.stringify(formattedOptions), poll.id]);
-        await notifyPlayersOfContent('poll', 'updated', { id: poll.id, title: poll.question, link: '/events' });
+        // Keep the vote counts of options whose text didn't change instead of
+        // silently resetting a live poll to zero on every staff edit.
+        const rows = await query('SELECT options_json as optionsJson FROM polls WHERE id = ?', [poll.id]);
+        const previous = rows && rows.length ? parsePollOptions(rows[0].optionsJson).options : [];
+        await query('UPDATE polls SET question = ?, options_json = ? WHERE id = ?', [poll.question, pollOptionsJson(poll, previous), poll.id]);
+        await notifyPlayersOfContent('poll', 'updated', { id: poll.id, title: poll.question, link: '/polls' });
       } else {
         const id = String(Date.now());
-        await query('INSERT INTO polls (id, question, options_json, voters_json) VALUES (?, ?, ?, ?)', [id, poll.question, JSON.stringify(formattedOptions), '[]']);
-        await notifyPlayersOfContent('poll', 'created', { id, title: poll.question, link: '/events' });
+        await query('INSERT INTO polls (id, question, options_json, voters_json) VALUES (?, ?, ?, ?)', [id, poll.question, pollOptionsJson(poll), '[]']);
+        await notifyPlayersOfContent('poll', 'created', { id, title: poll.question, link: '/polls' });
       }
     } catch { /* fallback */ }
 
@@ -3944,23 +3996,20 @@ export const db = {
     if (!fb.polls) fb.polls = [];
     if (poll.id) {
       fb.polls = fb.polls.map(p => {
-        if (String(p.id) === String(poll.id)) {
-          const updatedOptions = formattedOptions.map(newOpt => {
-            const existingOpt = (p.options || []).find(o => o.text === newOpt.text);
-            return existingOpt ? { ...newOpt, votes: existingOpt.votes || 0 } : newOpt;
-          });
-          return { ...p, question: poll.question, options: updatedOptions };
-        }
-        return p;
+        if (String(p.id) !== String(poll.id)) return p;
+        const shape = JSON.parse(pollOptionsJson(poll, p.options || []));
+        return { ...p, question: poll.question, options: shape.options, allowMultiple: shape.allowMultiple, maxSelections: shape.maxSelections };
       });
     } else {
-      const newPoll = {
+      const shape = JSON.parse(pollOptionsJson(poll));
+      fb.polls.unshift({
         id: String(Date.now()),
         question: poll.question,
-        options: formattedOptions,
+        options: shape.options,
+        allowMultiple: shape.allowMultiple,
+        maxSelections: shape.maxSelections,
         voters: []
-      };
-      fb.polls.unshift(newPoll);
+      });
     }
     writeFallbackJson(fb);
   },
@@ -3969,7 +4018,7 @@ export const db = {
     try {
       const [doomed] = await query('SELECT question FROM polls WHERE id = ?', [id]);
       await query('DELETE FROM polls WHERE id = ?', [id]);
-      if (doomed) await notifyPlayersOfContent('poll', 'deleted', { id, title: doomed.question, link: '/events' });
+      if (doomed) await notifyPlayersOfContent('poll', 'deleted', { id, title: doomed.question, link: '/polls' });
     } catch { /* fallback */ }
 
     const fb = readFallbackJson();
@@ -3979,40 +4028,38 @@ export const db = {
     }
   },
 
-  // Records a vote in one poll. `voterKeys` is every identity checked
-  // against a repeat vote — email + IP (see api/polls/route.js), no
-  // Minecraft IGN required. Either key already present in the poll's
-  // voters blocks the vote; a new vote records both. Previously this
-  // method only ever touched db.json and never reached MySQL at all —
-  // votes never actually landed in the real `polls` table in production,
-  // while getPolls reads straight from MySQL, so a vote could "succeed"
-  // client-side and still never visibly change anything. Now hits MySQL
-  // first like every other poll method, with the same fallback-and-
-  // return-result pattern as the rest of this file.
-  voteInPoll: async (pollId, optionIndex, voterKeys) => {
+  // Records votes in one poll. `voterKeys` identifies the voter — the
+  // website sends a hashed IP (see api/polls/route.js), so guests and members
+  // alike get exactly one ballot per network. One or several option indices
+  // are accepted; the poll's own single/multi-select rules are enforced here
+  // too, not just in the UI. `alreadyVoted` is reported separately from a
+  // database failure so the API can answer 409 and refresh the client.
+  voteInPoll: async (pollId, optionIndices, voterKeys) => {
     try {
       const rows = await query('SELECT options_json as optionsJson, voters_json as votersJson FROM polls WHERE id = ?', [pollId]);
-      if (!rows || rows.length === 0) return { success: false, alreadyVoted: false };
-      const options = JSON.parse(rows[0].optionsJson || '[]');
-      const voters = JSON.parse(rows[0].votersJson || '[]');
+      if (!rows || rows.length === 0) return { success: false, alreadyVoted: false, invalid: false };
+      const shape = parsePollOptions(rows[0].optionsJson);
+      let voters = [];
+      try { voters = JSON.parse(rows[0].votersJson || '[]'); } catch { /* empty */ }
 
       if (voterKeys.some(k => voters.includes(k))) {
-        return { success: true, alreadyVoted: true };
+        return { success: true, alreadyVoted: true, invalid: false };
       }
-      if (options[optionIndex]) {
-        options[optionIndex].votes = (options[optionIndex].votes || 0) + 1;
-      }
+      const indices = normalizePollChoice(shape, optionIndices);
+      if (!indices) return { success: true, alreadyVoted: false, invalid: true };
+      indices.forEach(i => { shape.options[i].votes = (shape.options[i].votes || 0) + 1; });
       await query(
         'UPDATE polls SET options_json = ?, voters_json = ? WHERE id = ?',
-        [JSON.stringify(options), JSON.stringify([...voters, ...voterKeys]), pollId]
+        [pollOptionsJson(shape), JSON.stringify([...voters, ...voterKeys]), pollId]
       );
-      return { success: true, alreadyVoted: false };
+      return { success: true, alreadyVoted: false, invalid: false };
     } catch (err) {
       console.error('Failed to vote in poll in MySQL:', err);
     }
     try {
       const fb = readFallbackJson();
       let alreadyVoted = false;
+      let invalid = false;
       let found = false;
       fb.polls = (fb.polls || []).map(p => {
         if (String(p.id) !== String(pollId)) return p;
@@ -4022,15 +4069,21 @@ export const db = {
           alreadyVoted = true;
           return p;
         }
-        const options = (p.options || []).map((opt, idx) => idx === optionIndex ? { ...opt, votes: (opt.votes || 0) + 1 } : opt);
-        return { ...p, options, voters: [...voters, ...voterKeys] };
+        const shape = parsePollOptions(JSON.stringify({
+          options: p.options || [], allowMultiple: p.allowMultiple, maxSelections: p.maxSelections
+        }));
+        const indices = normalizePollChoice(shape, optionIndices);
+        if (!indices) { invalid = true; return p; }
+        indices.forEach(i => { shape.options[i].votes = (shape.options[i].votes || 0) + 1; });
+        return { ...p, options: shape.options, allowMultiple: shape.allowMultiple, maxSelections: shape.maxSelections, voters: [...voters, ...voterKeys] };
       });
-      if (!found) return { success: false, alreadyVoted: false };
+      if (!found) return { success: false, alreadyVoted: false, invalid: false };
+      if (alreadyVoted || invalid) return { success: true, alreadyVoted, invalid };
       writeFallbackJson(fb);
-      return { success: true, alreadyVoted };
+      return { success: true, alreadyVoted: false, invalid: false };
     } catch (fbErr) {
       console.error('Failed to vote in poll in db.json fallback:', fbErr);
-      return { success: false, alreadyVoted: false };
+      return { success: false, alreadyVoted: false, invalid: false };
     }
   },
 

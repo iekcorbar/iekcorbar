@@ -406,6 +406,9 @@ CREATE TABLE IF NOT EXISTS carousel_item_sets (
 INSERT IGNORE INTO carousel_item_sets (item_id, set_id, sort_order)
 SELECT id, set_id, sort_order FROM carousel_items WHERE set_id IS NOT NULL;
 
+-- options_json holds { options: [{ text, votes }], allowMultiple: bool,
+-- maxSelections: number } (0 = any number). Rows written before multi-select
+-- existed hold just the plain options array; db.js reads both shapes.
 CREATE TABLE IF NOT EXISTS polls (
   id VARCHAR(50) PRIMARY KEY,
   question TEXT NOT NULL,

@@ -267,6 +267,8 @@ function ModerationContent() {
   const [pollEditId, setPollEditId] = useState(null);
   const [pollQuestion, setPollQuestion] = useState('');
   const [pollOptions, setPollOptions] = useState(['', '']);
+  const [pollAllowMultiple, setPollAllowMultiple] = useState(false);
+  const [pollMaxSelections, setPollMaxSelections] = useState('');
 
   // Carousel Form state
   const [editingSlideId, setEditingSlideId] = useState(null);
@@ -1931,6 +1933,16 @@ function ModerationContent() {
       setError("Question and at least 2 options are required");
       return;
     }
+    // Blank max = voters may pick any number of options. A filled-in max must
+    // be a whole number between 1 and the number of options.
+    let maxSelections = 0;
+    if (pollAllowMultiple && String(pollMaxSelections).trim() !== '') {
+      maxSelections = Number(pollMaxSelections);
+      if (!Number.isInteger(maxSelections) || maxSelections < 1 || maxSelections > filteredOptions.length) {
+        setError(`Max choices must be between 1 and ${filteredOptions.length}, or leave it blank for any number.`);
+        return;
+      }
+    }
 
     try {
       const res = await fetch('/api/polls', {
@@ -1940,7 +1952,9 @@ function ModerationContent() {
           id: pollEditId || undefined,
           role: user.role,
           question: pollQuestion,
-          options: filteredOptions
+          options: filteredOptions,
+          allowMultiple: pollAllowMultiple,
+          maxSelections
         })
       });
       const data = await res.json();
@@ -1949,6 +1963,8 @@ function ModerationContent() {
         setSuccessMsg(pollEditId ? "Poll updated successfully!" : "Poll created successfully!");
         setPollQuestion('');
         setPollOptions(['', '']);
+        setPollAllowMultiple(false);
+        setPollMaxSelections('');
         setPollEditId(null);
         setTimeout(() => setSuccessMsg(''), 3000);
       } else {
@@ -1963,6 +1979,8 @@ function ModerationContent() {
     setPollEditId(poll.id);
     setPollQuestion(poll.question);
     setPollOptions((poll.options || []).map(o => typeof o === 'string' ? o : o.text));
+    setPollAllowMultiple(!!poll.allowMultiple);
+    setPollMaxSelections(poll.maxSelections ? String(poll.maxSelections) : '');
   };
 
   const handlePollDelete = async (pollId) => {
@@ -3198,7 +3216,7 @@ function ModerationContent() {
             <h3 className="font-serif text-lg text-sp-gold uppercase tracking-wide flex items-center gap-2">
               <ThumbsUp className="w-5 h-5 text-sp-copper" /> Community Polls Manager
             </h3>
-            <p className="text-[10px] text-text-warm/30 italic mt-1">Polls created here appear on the public site for logged-in players to vote on — one vote per player, results shown live.</p>
+            <p className="text-[10px] text-text-warm/30 italic mt-1">Polls created here appear on the separate /polls page. Logged-in members vote once per account, guests once per IP address.</p>
           </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* COLUMN 1: CREATE POLL FORM */}
@@ -3256,6 +3274,39 @@ function ModerationContent() {
                 ))}
               </div>
 
+              {/* Ballot rules: one choice, or several with an optional cap */}
+              <div className="space-y-2 border-t border-sp-bronze/10 pt-3">
+                <label className="flex items-start gap-2 cursor-pointer text-[10px] text-text-warm/80 leading-relaxed">
+                  <input
+                    type="checkbox"
+                    checked={pollAllowMultiple}
+                    onChange={e => {
+                      setPollAllowMultiple(e.target.checked);
+                      if (!e.target.checked) setPollMaxSelections('');
+                    }}
+                    className="mt-0.5 accent-sp-gold"
+                  />
+                  <span>
+                    <strong className="text-sp-gold uppercase">Allow multiple answers</strong>
+                    <br />Voters may pick several options instead of just one.
+                  </span>
+                </label>
+                {pollAllowMultiple && (
+                  <div className="pl-5">
+                    <label className="block text-[9px] uppercase font-bold text-sp-gold/70 mb-1">Max choices (blank = any)</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={pollOptions.filter(o => o.trim()).length}
+                      value={pollMaxSelections}
+                      onChange={e => setPollMaxSelections(e.target.value)}
+                      className="w-24 bg-neutral-900 border border-sp-bronze text-white text-xs rounded-lg px-3 py-2 focus:outline-hidden focus:border-sp-gold"
+                      placeholder="Any"
+                    />
+                  </div>
+                )}
+              </div>
+
               <div className="flex gap-2">
                 {pollEditId && (
                   <button
@@ -3264,6 +3315,8 @@ function ModerationContent() {
                       setPollEditId(null);
                       setPollQuestion('');
                       setPollOptions(['', '']);
+                      setPollAllowMultiple(false);
+                      setPollMaxSelections('');
                     }}
                     className="flex-1 py-2.5 border border-sp-bronze text-xs font-bold uppercase tracking-wider text-text-warm/60 hover:text-white rounded-lg transition-all cursor-pointer font-serif"
                   >
@@ -3301,6 +3354,11 @@ function ModerationContent() {
                         <h4 className="font-serif text-sm font-bold text-white tracking-wide uppercase">
                           {poll.question}
                         </h4>
+                        <span className="inline-block text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded border border-sp-bronze/50 text-sp-gold/90 bg-neutral-900/50">
+                          {poll.allowMultiple
+                            ? poll.maxSelections ? `Multi-select (max ${poll.maxSelections})` : 'Multi-select (any number)'
+                            : 'Single choice'}
+                        </span>
                         
                         <div className="space-y-1.5">
                           {poll.options.map((opt, oIdx) => {

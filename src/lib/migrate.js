@@ -158,13 +158,21 @@ export async function runMigrations() {
         }
       }
 
-      // Seed Polls
+      // Seed Polls. options_json is either the legacy options array or the
+      // newer { options, allowMultiple, maxSelections } wrapper — normalise
+      // to the wrapper so seeded polls behave like ones made in the UI.
       if (data.polls && Array.isArray(data.polls)) {
         for (const pol of data.polls) {
+          const raw = pol.options;
+          const options = Array.isArray(raw) ? raw : (Array.isArray(raw?.options) ? raw.options : []);
+          const allowMultiple = !!(pol.allowMultiple ?? raw?.allowMultiple);
+          let maxSelections = Number(pol.maxSelections ?? raw?.maxSelections);
+          if (!Number.isFinite(maxSelections) || maxSelections < 1) maxSelections = 0;
+          if (allowMultiple && maxSelections) maxSelections = Math.min(Math.floor(maxSelections), options.length);
           await connection.query(
             `INSERT IGNORE INTO polls (id, question, options_json, voters_json, created_at)
              VALUES (?, ?, ?, ?, ?)`,
-            [pol.id, pol.question, JSON.stringify(pol.options || []), JSON.stringify(pol.voters || []), pol.createdAt || new Date()]
+            [pol.id, pol.question, JSON.stringify({ options, allowMultiple, maxSelections: allowMultiple ? maxSelections : 0 }), JSON.stringify(pol.voters || []), pol.createdAt || new Date()]
           );
         }
       }
