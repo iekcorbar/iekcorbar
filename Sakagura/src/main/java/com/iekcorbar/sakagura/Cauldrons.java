@@ -264,8 +264,7 @@ final class Cauldrons implements Listener {
                 sb.append(p.x).append(' ').append(p.y).append(' ').append(p.z).append(' ').append(p.brew.format());
             }
         }
-        if (sb.isEmpty()) c.getPersistentDataContainer().remove(dataKey);
-        else c.getPersistentDataContainer().set(dataKey, PersistentDataType.STRING, sb.toString());
+        PdcText.write(c, dataKey, sb.isEmpty() ? "" : sb.toString());
     }
 
     @EventHandler
@@ -274,7 +273,7 @@ final class Cauldrons implements Listener {
     }
 
     void load(Chunk c) {
-        String data = c.getPersistentDataContainer().get(dataKey, PersistentDataType.STRING);
+        String data = PdcText.read(c, dataKey);
         if (data == null) return;
         for (String line : data.split("\n")) {
             try {

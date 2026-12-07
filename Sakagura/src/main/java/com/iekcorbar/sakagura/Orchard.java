@@ -564,8 +564,7 @@ final class Orchard implements Listener {
             if (!sb.isEmpty()) sb.append('\n');
             sb.append(r.line());
         }
-        if (sb.isEmpty()) c.getPersistentDataContainer().remove(dataKey);
-        else c.getPersistentDataContainer().set(dataKey, PersistentDataType.STRING, sb.toString());
+        PdcText.write(c, dataKey, sb.isEmpty() ? "" : sb.toString());
     }
 
     @EventHandler
@@ -627,7 +626,7 @@ final class Orchard implements Listener {
     }
 
     void loadChunk(Chunk c) {
-        String data = c.getPersistentDataContainer().get(dataKey, PersistentDataType.STRING);
+        String data = PdcText.read(c, dataKey);
         if (data == null || data.isEmpty()) return;
         Map<Long, Rec> m = trees.computeIfAbsent(c.getWorld().getUID(), k -> new HashMap<>());
         for (String line : data.split("\n")) {

@@ -198,12 +198,11 @@ final class DecorShapes implements Listener {
                         .append(',').append(e.getValue().stairs() ? 's' : 'l');
             }
         }
-        if (sb.isEmpty()) c.getPersistentDataContainer().remove(chunkKey);
-        else c.getPersistentDataContainer().set(chunkKey, PersistentDataType.STRING, sb.toString());
+        PdcText.write(c, chunkKey, sb.isEmpty() ? "" : sb.toString());
     }
 
     void loadChunk(Chunk c) {
-        String data = c.getPersistentDataContainer().get(chunkKey, PersistentDataType.STRING);
+        String data = PdcText.read(c, chunkKey);
         if (data == null || data.isEmpty()) return;
         World w = c.getWorld();
         boolean lost = false;

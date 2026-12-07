@@ -93,8 +93,7 @@ final class Molehills implements Listener {
             if (!sb.isEmpty()) sb.append('\n');
             sb.append(l.getBlockX()).append(' ').append(l.getBlockY()).append(' ').append(l.getBlockZ());
         }
-        if (sb.isEmpty()) c.getPersistentDataContainer().remove(dataKey);
-        else c.getPersistentDataContainer().set(dataKey, PersistentDataType.STRING, sb.toString());
+        PdcText.write(c, dataKey, sb.isEmpty() ? "" : sb.toString());
     }
 
     @EventHandler
@@ -104,7 +103,7 @@ final class Molehills implements Listener {
 
     void loadChunk(Chunk c) {
         if (!enabled()) return;
-        String data = c.getPersistentDataContainer().get(dataKey, PersistentDataType.STRING);
+        String data = PdcText.read(c, dataKey);
         if (data == null) return;
         for (String line : data.split("\n")) {
             try {

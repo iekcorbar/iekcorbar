@@ -119,15 +119,14 @@ final class NodeStorage {
                 pdc.set(millKey(n), PersistentDataType.TAG_CONTAINER, k);
             }
         }
-        if (sb.isEmpty()) pdc.remove(nodesKey);
-        else pdc.set(nodesKey, PersistentDataType.STRING, sb.toString());
+        PdcText.write(chunk, nodesKey, sb.isEmpty() ? "" : sb.toString());
     }
 
     /** Parts saved in this chunk (whose barrier block still exists). */
     List<KNode> load(Chunk chunk) {
         List<KNode> out = new ArrayList<>();
         PersistentDataContainer pdc = chunk.getPersistentDataContainer();
-        String data = pdc.get(nodesKey, PersistentDataType.STRING);
+        String data = PdcText.read(chunk, nodesKey);
         if (data == null || data.isEmpty()) return out;
         boolean lost = false;
         for (String line : data.split(";")) {

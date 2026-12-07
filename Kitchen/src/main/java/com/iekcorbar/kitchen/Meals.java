@@ -192,7 +192,7 @@ final class Meals implements Listener {
     }
 
     void loadChunk(Chunk c) {
-        String data = c.getPersistentDataContainer().get(dataKey, PersistentDataType.STRING);
+        String data = PdcText.read(c, dataKey);
         if (data == null || data.isEmpty()) return;
         for (String line : data.split("\n")) {
             try {
@@ -231,8 +231,7 @@ final class Meals implements Listener {
                         .append('|').append(meal.facing.name()).append('|').append(meal.bites);
             }
         }
-        if (sb.isEmpty()) c.getPersistentDataContainer().remove(dataKey);
-        else c.getPersistentDataContainer().set(dataKey, PersistentDataType.STRING, sb.toString());
+        PdcText.write(c, dataKey, sb.isEmpty() ? "" : sb.toString());
         dirty.remove(c.getWorld().getUID() + ":" + c.getX() + ":" + c.getZ());
     }
 

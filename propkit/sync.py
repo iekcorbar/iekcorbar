@@ -11,7 +11,22 @@ TARGETS = {
     "SteamworksAdditions": ("com.iekcorbar.additions", "additions"),
     "Xmas": ("com.iekcorbar.xmas", "xmas"),        # 12-11: de kerstbouwstenen draaien op de gedeelde engine
 }
+# PdcText.java (chunk-PDC strings in safe pieces) goes into every plugin that persists props
+# in a chunk PDC string. One string per chunk used to hit Paper's 65535-byte NBT limit.
+HELPER = {
+    "Kitchen": "com.iekcorbar.kitchen", "Sakagura": "com.iekcorbar.sakagura",
+    "Relics": "com.iekcorbar.relics", "Wildlife": "com.iekcorbar.wildlife",
+    "Xmas": "com.iekcorbar.xmas", "Hihou": "com.iekcorbar.hihou",
+    "SteamworksAdditions": "com.iekcorbar.additions", "Steamworks": "com.iekcorbar.steamworks",
+    "Kura": "com.iekcorbar.kura",
+}
 here = os.path.dirname(os.path.abspath(__file__))
+for plugin, pkg in HELPER.items():
+    out = os.path.join(here, "..", plugin, "src", "main", "java", *pkg.split("."))
+    if os.path.isdir(out):
+        s = open(os.path.join(here, "PdcText.java"), encoding="utf-8").read().replace("__PKG__", pkg)
+        open(os.path.join(out, "PdcText.java"), "w", encoding="utf-8", newline="\n").write(s)
+        print("synced PdcText into", plugin)
 # Adv.java (advancement helper) goes into every plugin that shows advancements
 ADV = {
     "Steamworks": "com.iekcorbar.steamworks", "Kitchen": "com.iekcorbar.kitchen", "Wildlife": "com.iekcorbar.wildlife",

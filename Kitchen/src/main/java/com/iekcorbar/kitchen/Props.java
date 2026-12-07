@@ -139,7 +139,7 @@ final class Props implements Listener {
     }
 
     void loadChunk(Chunk c) {
-        String data = c.getPersistentDataContainer().get(dataKey, PersistentDataType.STRING);
+        String data = PdcText.read(c, dataKey);
         if (data == null || data.isEmpty()) return;
         for (String line : data.split("\n")) {
             try {
@@ -199,8 +199,7 @@ final class Props implements Listener {
                 sb.append(p.serialize());
             }
         }
-        if (sb.isEmpty()) c.getPersistentDataContainer().remove(dataKey);
-        else c.getPersistentDataContainer().set(dataKey, PersistentDataType.STRING, sb.toString());
+        PdcText.write(c, dataKey, sb.isEmpty() ? "" : sb.toString());
     }
 
     void saveAll(boolean force) {
