@@ -37,15 +37,24 @@ MUSIC_SRC = os.path.join(ROOT, "sounds", "music", "overworld.mp3")
 END_SRC = os.path.join(ROOT, "sounds", "music", "end.mp3")
 SPAWN_SRC = os.path.join(ROOT, "sounds", "music", "spawn.mp3")
 XMAS_SRC = os.path.join(ROOT, "sounds", "music", "cristmastown.mp3")
+NETHER_SRC = os.path.join(ROOT, "sounds", "music", "nether.mp3")
 SPAWN_XFADE = 5.0  # s: staart en kop worden in elkaar gelegd, zodat de repeat geen naad heeft
 XMAS_XFADE = 5.0  # s: zelfde crossfade voor de kerst-ambient in cristmastown
+NETHER_XFADE = 5.0  # s: zelfde crossfade voor de nether-track (gap 0 in music.yml)
+# Alle in-game muziek-events van vanilla stil zetten - ook de biomen die vroeger
+# onder "jungle_and_forest" vielen (die oude naam bestaat niet meer sinds 1.20,
+# dus forest/jungle/desert/badlands/... lieten vanilla muziek horen). Onbekende
+# eventnamen in een nieuwere versie worden door de client genegeerd, dus liever
+# te veel dan te weinig. Menu/credits bewust NIET: die horen niet bij de wereld.
 MUSIC_EVENTS = ["music.game", "music.creative", "music.under_water", "music.end", "music.dragon"] + [
     "music.nether." + b for b in ("nether_wastes", "crimson_forest", "soul_sand_valley",
                                    "warped_forest", "basalt_deltas")] + [
     "music.overworld." + b for b in (
-        "meadow", "jungle_and_forest", "old_growth_taiga", "snowy_slopes",
-        "frozen_peaks", "jagged_peaks", "stony_peaks", "flower_forest", "grove",
-        "swamp", "cherry_grove", "lush_caves", "dripstone_caves")]
+        "badlands", "bamboo_jungle", "cherry_grove", "deep_dark", "desert",
+        "dripstone_caves", "flower_forest", "forest", "frozen_peaks", "grove",
+        "jagged_peaks", "jungle", "lush_caves", "meadow", "old_growth_taiga",
+        "pale_garden", "snowy_slopes", "sparse_jungle", "stony_peaks", "sulfur_caves",
+        "swamp", "jungle_and_forest")]  # laatste = oude naam, voor oude clients
 SZ = 32
 
 
@@ -219,7 +228,9 @@ def own_sounds_json():
             "music.spawn": {"sounds": [{"name": "iekcorbar:music/spawn", "stream": True}],
                             "subtitle": ""},
             "music.cristmastown": {"sounds": [{"name": "iekcorbar:music/cristmastown", "stream": True}],
-                                   "subtitle": ""}}
+                                   "subtitle": ""},
+            "music.nether": {"sounds": [{"name": "iekcorbar:music/nether", "stream": True}],
+                             "subtitle": ""}}
 
 
 def main():
@@ -241,6 +252,8 @@ def main():
                 z.writestr("assets/iekcorbar/sounds/music/end.ogg", music_ogg(END_SRC))
             if os.path.exists(XMAS_SRC):
                 z.writestr("assets/iekcorbar/sounds/music/cristmastown.ogg", loop_ogg(XMAS_SRC, XMAS_XFADE))
+            if os.path.exists(NETHER_SRC):
+                z.writestr("assets/iekcorbar/sounds/music/nether.ogg", loop_ogg(NETHER_SRC, NETHER_XFADE))
             z.writestr("assets/iekcorbar/sounds.json", json.dumps(own_sounds_json(), indent=1))
             z.writestr("assets/minecraft/sounds.json", json.dumps(music_sounds_json(), indent=1))
     print("wrote", OUT, os.path.getsize(OUT), "bytes")

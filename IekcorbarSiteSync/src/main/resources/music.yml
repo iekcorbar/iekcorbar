@@ -9,9 +9,20 @@ default: overworld
 
 worlds:
   iekcorbarSeason2_the_end: end
+  iekcorbarSeason2_nether: nether
 
-# Biome (zonder namespace) -> track. Voorbeeld: cherry_grove: sakura
-biomes: {}
+# Biome (zonder namespace) -> track, als terugval als de wereldnaam ooit afwijkt.
+biomes:
+  nether_wastes: nether
+  crimson_forest: nether
+  soul_sand_valley: nether
+  warped_forest: nether
+  basalt_deltas: nether
+  the_end: end
+  end_highlands: end
+  end_midlands: end
+  small_end_islands: end
+  end_barrens: end
 
 # Regio-id -> track. Bij overlap wint de regio met de hoogste WorldGuard-prioriteit.
 regions:
@@ -32,6 +43,13 @@ tracks:
     seconds: 240
     gap: 0
     delay: 0
+    title: "The End"
+  nether:
+    sound: "iekcorbar:music.nether"
+    seconds: 189.424
+    gap: 0
+    delay: 0
+    title: "Nether"
   spawn:
     sound: "iekcorbar:music.spawn"
     seconds: 212.56
