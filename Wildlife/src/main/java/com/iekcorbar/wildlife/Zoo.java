@@ -671,8 +671,14 @@ final class Zoo implements org.bukkit.event.Listener {
     private boolean bin(Decor d, Decor.Prop p, Player pl, ItemStack hand) {
         if (hand == null || hand.isEmpty()) return true;
         if (pl.getGameMode() != GameMode.CREATIVE) hand.setAmount(hand.getAmount() - 1);
-        pl.getWorld().playSound(p.center(), "minecraft:block.barrel.close", 0.8f, 1.2f);
-        pl.sendActionBar(Component.text("Thank you for keeping the zoo tidy!", NamedTextColor.GREEN));
+        // 2026-12-09: keep the green bin's look, give it a little forest-spirit thank-you.
+        pl.getWorld().playSound(p.center(), "minecraft:block.barrel.close", 0.7f, 1.2f);
+        pl.getWorld().playSound(p.center(), "minecraft:block.note_block.pling", 0.35f, 1.6f);
+        pl.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, p.center().clone().add(0, 1.7, 0),
+                12, 0.45, 0.45, 0.45, 0.02);
+        pl.getWorld().spawnParticle(Particle.END_ROD, p.center().clone().add(0, 1.9, 0),
+                4, 0.3, 0.3, 0.3, 0.01);
+        pl.sendActionBar(Component.text("The forest spirits thank you — the zoo stays tidy!", NamedTextColor.GREEN));
         return true;
     }
 }

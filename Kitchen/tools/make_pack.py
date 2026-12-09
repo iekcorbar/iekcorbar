@@ -86,6 +86,8 @@ PALETTE = {
 "udon": (240, 230, 200), "udon_dark": (200, 190, 160),
 "soba": (140, 100, 60), "soba_dark": (100, 70, 40),
 "ramen_noodles": (240, 230, 160), "ramen_noodles_dark": (200, 190, 120),
+# 2026-12-09: drank-garnituren (append: bestaande UV-cellen blijven op hun plek)
+"yuzu": (246, 206, 54), "shiitake_cap": (150, 108, 68), "soba_toast": (150, 104, 56),
 }
 NAMES = list(PALETTE)
 assert len(NAMES) <= 256, len(NAMES)
@@ -193,9 +195,24 @@ def bowl(col_out="porcelain", col_in=None, y=0, r=4.0, h=3.5, rim="indigo"):
     return e
 
 
-def bottle(liquid, cap="cork"):
-    return [box(6.5, 0, 6.5, 9.5, 5, 9.5, liquid), box(6.2, 0, 6.2, 9.8, 6.2, 9.8, "glass"),
-            box(7.2, 6.2, 7.2, 8.8, 8.5, 8.8, "glass"), box(7, 8.5, 7, 9, 9.5, 9, cap)]
+def bottle(liquid, cap="cork", label=True, tall=False, ink="brown"):
+    """One recognisable bottle (owner decision 2026-12-09): foot, straight body,
+    stepped shoulders, long neck, lip, cork, paper label and a glass shine."""
+    e = [box(5.4, 0, 5.4, 10.6, 0.8, 10.6, "glass", top="white"),
+         box(5.1, 0.8, 5.1, 10.9, 1.5, 10.9, "glass", top="white"),
+         box(5.6, 1.5, 5.6, 10.4, 7.6, 10.4, liquid, top=liquid),
+         box(5.2, 1.5, 5.2, 5.6, 7.6, 10.8, "glass"),
+         box(10.4, 1.5, 5.3, 10.8, 7.6, 10.8, "white"),
+         box(6.0, 7.6, 6.0, 10.0, 8.8, 10.0, liquid, top=liquid),
+         box(6.6, 8.8, 6.6, 9.4, 9.8, 9.4, liquid, top=liquid),
+         box(7.1, 9.8, 7.1, 8.9, 12.6, 8.9, liquid),
+         box(7.0, 12.6, 7.0, 9.0, 13.2, 9.0, "white", top="white"),
+         box(7.3, 13.2, 7.3, 8.7, 14.1, 8.7, cap, top=cap)]
+    if label:
+        e += [box(6.2, 2.8, 5.38, 9.8, 5.2, 5.55, "rice"),
+              box(6.6, 3.6, 5.34, 9.4, 4.0, 5.42, ink),
+              box(9.45, 2.0, 5.6, 9.85, 6.8, 5.68, "white")]
+    return e
 
 
 def nigiri(fish, fat=None, y=0):
@@ -312,11 +329,11 @@ def items():
                       box(5.6, 1, 5.6, 8.2, 2.2, 10.4, "takuan"),
                       box(8.2, 1, 6.4, 10.4, 2, 9.6, "cabbage"),
                       box(6, 2.2, 7, 8, 2.6, 9, "shiso"), box(8.4, 2, 6.6, 10, 2.4, 8.2, "shiso_green")]
-    # drinks
-    M["yuzu_tea"] = [box(5, 0, 5, 11, 6, 11, "porcelain"), box(6, 6, 6, 10, 6.5, 10, "gold"), box(7, 6.5, 7, 9, 7, 9, "tea_drink")]
-    M["persimmon_wine"] = [box(5, 0, 5, 11, 7, 11, "porcelain"), box(6, 7, 6, 10, 7.5, 10, "gold"), box(6, 1, 6, 10, 6, 10, "kabocha")]
-    M["mushroom_tea"] = [box(5, 0, 5, 11, 6, 11, "porcelain"), box(6, 6, 6, 10, 6.5, 10, "gold"), box(6, 1, 6, 10, 5, 10, "broth")]
-    M["buckwheat_tea"] = [box(5, 0, 5, 11, 6, 11, "porcelain"), box(6, 6, 6, 10, 6.5, 10, "gold"), box(6, 1, 6, 10, 5, 10, "straw")]
+    # drinks — 2026-12-09: every drink is a real bottle, only liquid/cap/label differ
+    M["yuzu_tea"] = bottle("tea_drink", "cork", ink="yuzu")
+    M["persimmon_wine"] = bottle("kabocha", "cork", tall=True)
+    M["mushroom_tea"] = bottle("broth", "cork", ink="shiitake_cap")
+    M["buckwheat_tea"] = bottle("straw", "cork", ink="soba_toast")
     M["cabbage_leaf"] = [box(4, 0, 5, 12, 0.6, 11, "cabbage_light"), box(5, 0.6, 6, 11, 0.8, 10, "leaf")]
     M["daikon_slices"] = disc(2.2, 0, 0.8, "daikon", cx=6, cz=8) + disc(2.2, 0.8, 1.6, "daikon", cx=8, cz=8) + disc(2.2, 0, 0.8, "daikon", cx=10, cz=8)
     M["chopped_green_onion"] = pile("negi", "negi_white", 10, 6)
@@ -337,8 +354,8 @@ def items():
     M["edamame"] = [box(4 + i * 1.5, 0, 6 + (i % 2), 5.2 + i * 1.5, 1.2, 10 + (i % 2), "dango_green") for i in range(6)]
     M["tofu"] = [box(5, 0, 5, 11, 5, 11, "tofu")]
     M["miso"] = [box(5, 0, 5, 11, 4, 11, "wood", top="miso")]
-    M["soy_sauce"] = bottle("soy", "cap_red")
-    M["dashi"] = bottle("dashi")
+    M["soy_sauce"] = bottle("soy", "cap_red", label=True)
+    M["dashi"] = bottle("dashi", "cork", label=True)
     M["raw_noodles"] = [box(4, 0, 6.5 + i * 0.6, 12, 0.6 + (i % 2) * 0.3, 6.9 + i * 0.6, "noodle") for i in range(6)] + [box(7.4, 0, 6.2, 8.6, 1.2, 10, "nori")]
     M["mochi"] = [box(5.5, 0, 5.5, 10.5, 2.5, 10.5, "mochi"), box(6.3, 2.5, 6.3, 9.7, 3.4, 9.7, "mochi")]
     M["tamagoyaki"] = [box(4, 0, 6, 12, 3.5, 10, "egg"), box(4, 1.1, 5.99, 12, 1.3, 10.01, "yolk"), box(4, 2.3, 5.99, 12, 2.5, 10.01, "yolk")]
@@ -355,7 +372,7 @@ def items():
     M["oyakodon"] = bowl("porcelain", "rice") + [box(5, 3, 5, 11, 3.5, 11, "egg"), box(6, 3.5, 6, 8, 4, 8, "chicken"), box(8.5, 3.5, 8, 10, 4, 10, "chicken"), box(7, 3.5, 9, 8, 3.7, 10, "negi")]
     M["oden"] = bowl("clay", "dashi", rim="clay_dark") + [box(5.5, 2.5, 5.5, 8, 4, 8, "daikon"), box(8.5, 2.5, 8, 10.5, 4.2, 10, "egg_white"), box(6, 2.5, 8.8, 8, 3.8, 10.5, "tofu")]
     M["nabe"] = bowl("clay_dark", "dashi", rim="black") + [box(5, 2.8, 5, 8, 3.6, 8, "cabbage"), box(8.5, 2.8, 5.5, 10.5, 3.8, 7.5, "tofu"), box(5.5, 2.8, 8.5, 7.5, 3.6, 10.5, "brown"), box(8.5, 2.8, 8.5, 10.5, 3.2, 10.5, "negi")]
-    M["green_tea"] = bottle("tea_drink")
+    M["green_tea"] = bottle("tea_drink", "cork", label=False)
     M["plate"] = plate()
     M["flint_knife"] = knife("flint", "stone")
     M["iron_knife"] = knife("iron", "white")
