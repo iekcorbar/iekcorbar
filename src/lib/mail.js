@@ -42,9 +42,11 @@ function _getTransporter({ host, port, user, password }) {
  * from — omit it to use the default (bug-report) mailbox. Returns "BYPASS"
  * (no-op) if the resolved account isn't configured, "OK" on success, or
  * throws if it's configured but sending actually failed (a real error the
- * caller should surface, unlike the not-configured case).
+ * caller should surface, unlike the not-configured case). `attachments` is
+ * the nodemailer array shape ([{ filename, path }]) — Webmail passes its
+ * staged one-shot files straight through here.
  */
-export async function sendMail({ to, bcc, subject, text, html, account }) {
+export async function sendMail({ to, bcc, subject, text, html, account, attachments }) {
   const host = process.env.SMTP_HOST;
   const port = parseInt(process.env.SMTP_PORT) || 587;
   const user = account?.user || process.env.SMTP_USER;
@@ -57,6 +59,6 @@ export async function sendMail({ to, bcc, subject, text, html, account }) {
   }
 
   const transporter = _getTransporter({ host, port, user, password });
-  await transporter.sendMail({ from, to, bcc, subject, text, html });
+  await transporter.sendMail({ from, to, bcc, subject, text, html, attachments });
   return "OK";
 }

@@ -172,7 +172,7 @@ const KIND_META = {
   news: { Icon: Newspaper, label: 'News', color: 'text-violet-300' },
   members: { Icon: Users, label: 'Members', color: 'text-sky-300' },
   roles: { Icon: ShieldCheck, label: 'Roles', color: 'text-rose-300' },
-  newsletter: { Icon: Mail, label: 'Newsletter', color: 'text-amber-300' },
+  newsletter: { Icon: Mail, label: 'Webmail', color: 'text-amber-300' },
   files: { Icon: FolderLock, label: 'Files', color: 'text-text-warm' },
   gdpr: { Icon: UserX, label: 'Account deletion', color: 'text-rose-300' },
   shop: { Icon: ShoppingBag, label: 'Shop', color: 'text-amber-300' },

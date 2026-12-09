@@ -717,15 +717,22 @@ CREATE TABLE IF NOT EXISTS `roles` (
   `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Newsletter send history — see schema.sql's comment.
+-- Outgoing mail history (Webmail / newsletter) — see schema.sql's comment.
 CREATE TABLE IF NOT EXISTS `newsletters` (
   `id` VARCHAR(50) PRIMARY KEY,
   `subject` VARCHAR(255) NOT NULL,
   `body` TEXT NOT NULL,
   `sent_by` VARCHAR(100) NOT NULL,
   `recipient_count` INT NOT NULL DEFAULT 0,
+  `recipient_type` VARCHAR(20) NOT NULL DEFAULT 'all',
+  `recipient_email` VARCHAR(255) DEFAULT NULL,
+  `attachment_names` TEXT NULL,
   `sent_at` DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE `newsletters` ADD COLUMN IF NOT EXISTS `recipient_type` VARCHAR(20) NOT NULL DEFAULT 'all';
+ALTER TABLE `newsletters` ADD COLUMN IF NOT EXISTS `recipient_email` VARCHAR(255) DEFAULT NULL;
+ALTER TABLE `newsletters` ADD COLUMN IF NOT EXISTS `attachment_names` TEXT NULL;
 
 -- Admin-only shared file drop — see schema.sql's comment.
 CREATE TABLE IF NOT EXISTS `admin_shared_files` (

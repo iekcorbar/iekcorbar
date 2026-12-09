@@ -1,21 +1,28 @@
 import { NextResponse } from 'next/server';
+import fs from 'fs';
 import { db } from '@/lib/db';
 import { requireRole } from '@/lib/session';
 import { sendMail } from '@/lib/mail';
-import { newsletterEmail } from '@/lib/email-templates';
+import { newsletterEmail, memberMailEmail } from '@/lib/email-templates';
 import { generateUnsubscribeToken } from '@/lib/unsubscribe-token';
+import {
+  attachmentPath,
+  displayName,
+  cleanupStaleAttachments,
+  MAX_ATTACHMENTS_PER_MAIL
+} from '@/lib/mail-attachments';
 
 import { logAudit } from '@/lib/audit';
 // Deliberately admin-only via requireRole (not requirePermission on some
-// new 'newsletter' tab) — user's own explicit choice: this broadcasts to
-// every player at once and is effectively unrecallable once sent, the same
-// bar as api/admin/rcon's free-text console or api/admin/roles.
+// new 'newsletter' tab) — user's own explicit choice: this mails individual
+// players or everyone at once and is effectively unrecallable once sent, the
+// same bar as api/admin/rcon's free-text console or api/admin/roles.
 const ADMIN_ONLY = ['admin'];
 
-// How many individual sends run concurrently — each recipient needs their
-// own personalized unsubscribe link (see email-templates.js), so this can't
-// be one bcc'd blast; a small concurrency cap just keeps a large player
-// base from opening hundreds of SMTP connections at once.
+// How many individual sends run concurrently — a broadcast still needs one
+// personalized unsubscribe link per recipient (direct mail doesn't), so this
+// can't be a single bcc'd blast; a small cap keeps a large player base from
+// opening hundreds of SMTP connections at once.
 const SEND_CONCURRENCY = 5;
 
 async function sendInBatches(items, worker, concurrency) {
@@ -32,7 +39,8 @@ async function sendInBatches(items, worker, concurrency) {
 }
 
 // GET: send history (admin-only) — lets staff see what's already gone out
-// before composing another one.
+// before composing another one, now including who it went to and what files
+// were attached.
 export async function GET(request) {
   const auth = await requireRole(request, ADMIN_ONLY);
   if (auth.error) return auth.error;
@@ -46,13 +54,15 @@ export async function GET(request) {
   }
 }
 
-// POST: compose + send to every non-opted-out player.
+// POST: compose + send. `to` is either the literal 'all' (broadcast to every
+// non-opted-out player, with unsubscribe links) or one member's email address
+// (personal mail, no unsubscribe link, opt-out deliberately ignored).
 export async function POST(request) {
   const auth = await requireRole(request, ADMIN_ONLY);
   if (auth.error) return auth.error;
 
   try {
-    const { subject, body } = await request.json();
+    const { subject, body, to, attachments } = await request.json();
     // `body` is HTML from the WYSIWYG editor — an empty editor still
     // produces something like "<p></p>", which is a non-empty *string*, so
     // a plain .trim() check would let a genuinely empty message through.
@@ -61,10 +71,44 @@ export async function POST(request) {
       return NextResponse.json({ error: "Subject and body are required" }, { status: 400 });
     }
 
+    const mode = !to || to === 'all' ? 'all' : 'member';
     const users = await db.getUsers();
-    const recipients = users.filter(u => u.email && !u.newsletterOptOut);
-    if (recipients.length === 0) {
-      return NextResponse.json({ error: "No subscribed recipients to send to" }, { status: 400 });
+    let recipients;
+    if (mode === 'all') {
+      recipients = users.filter(u => u.email && !u.newsletterOptOut);
+      if (recipients.length === 0) {
+        return NextResponse.json({ error: "No subscribed recipients to send to" }, { status: 400 });
+      }
+    } else {
+      // Match on the registered address, not a free-text arbitrary "to":
+      // this form is for mailing a member of the site, and the picker only
+      // ever offers addresses from db.getUsers().
+      const email = String(to).trim().toLowerCase();
+      const member = users.find(u => String(u.email || '').toLowerCase() === email);
+      if (!member?.email) {
+        return NextResponse.json({ error: "That member or email address was not found" }, { status: 400 });
+      }
+      recipients = [member];
+    }
+
+    // Resolve staged uploads to real files before sending anything. They were
+    // written by /api/admin/newsletter/attachments into a private directory;
+    // only generated filenames are accepted, and they're deleted after the
+    // send (successful or not) — they're one-shot, not a mailbox.
+    const staged = Array.isArray(attachments) ? attachments.slice(0, MAX_ATTACHMENTS_PER_MAIL + 1) : [];
+    if (staged.length > MAX_ATTACHMENTS_PER_MAIL) {
+      return NextResponse.json({ error: `At most ${MAX_ATTACHMENTS_PER_MAIL} attachments per email` }, { status: 400 });
+    }
+    const mailAttachments = [];
+    for (const file of staged) {
+      let filePath;
+      try {
+        filePath = attachmentPath(file?.filename);
+        await fs.promises.access(filePath);
+      } catch {
+        return NextResponse.json({ error: "An attachment is no longer available — please upload it again" }, { status: 400 });
+      }
+      mailAttachments.push({ filename: displayName(file.originalName || file.filename), path: filePath });
     }
 
     const siteUrl = process.env.SITE_URL || 'https://iekcorbar.com';
@@ -85,24 +129,51 @@ export async function POST(request) {
     const errors = [];
 
     await sendInBatches(recipients, async (recipient) => {
-      const token = generateUnsubscribeToken(recipient.email);
-      const unsubscribeUrl = `${siteUrl}/newsletter/unsubscribe?email=${encodeURIComponent(recipient.email)}&token=${token}`;
-      const { subject: emailSubject, html, text } = newsletterEmail({ subject: subject.trim(), bodyHtml: body.trim(), unsubscribeUrl });
+      let content;
+      if (mode === 'all') {
+        const token = generateUnsubscribeToken(recipient.email);
+        const unsubscribeUrl = `${siteUrl}/newsletter/unsubscribe?email=${encodeURIComponent(recipient.email)}&token=${token}`;
+        content = newsletterEmail({ subject: subject.trim(), bodyHtml: body.trim(), unsubscribeUrl });
+      } else {
+        content = memberMailEmail({ subject: subject.trim(), bodyHtml: body.trim() });
+      }
       try {
-        const result = await sendMail({ to: recipient.email, subject: emailSubject, html, text, account: newsletterAccount });
+        const result = await sendMail({
+          to: recipient.email,
+          subject: content.subject,
+          html: content.html,
+          text: content.text,
+          account: newsletterAccount,
+          attachments: mailAttachments
+        });
         if (result === 'BYPASS') bypassCount++; else sentCount++;
       } catch (err) {
         errors.push({ email: recipient.email, error: err.message });
       }
     }, SEND_CONCURRENCY);
 
+    // Uploaded files belong to this one send only — never keep them on disk
+    // after it, including when SMTP wasn't configured (BYPASS) or failed.
+    for (const file of staged) {
+      try { await fs.promises.unlink(attachmentPath(file.filename)); } catch { /* already gone */ }
+    }
+    await cleanupStaleAttachments();
+
     await db.saveNewsletterRecord({
       subject: subject.trim(),
       body: body.trim(),
       sentBy: auth.user.mcUsername || auth.user.email,
-      recipientCount: sentCount + bypassCount
+      recipientCount: sentCount + bypassCount,
+      recipientType: mode,
+      recipientEmail: mode === 'member' ? recipients[0].email : null,
+      attachmentNames: mailAttachments.map(a => a.filename).join(', ') || ''
     });
-      await logAudit(auth.user, { area: 'newsletter', action: 'send', target: subject.trim(), detail: `${sentCount + bypassCount} recipients` });
+    await logAudit(auth.user, {
+      area: 'newsletter',
+      action: 'send',
+      target: subject.trim(),
+      detail: `${mode === 'all' ? 'broadcast' : `to ${recipients[0].email}`}; ${sentCount + bypassCount} recipients; ${mailAttachments.length} attachment(s)`
+    });
 
     return NextResponse.json({
       success: true,
@@ -110,6 +181,7 @@ export async function POST(request) {
       bypassCount,
       totalRecipients: recipients.length,
       failedCount: errors.length,
+      mode,
       history: await db.getNewsletterHistory()
     });
   } catch (err) {

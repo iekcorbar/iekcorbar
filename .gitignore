@@ -21,6 +21,8 @@ target/
 forgotten players/
 headdatabase/
 src/lib/db.json
+# Admin-only staging (Shared Files + one-shot Webmail attachments): live ONLY on the server
+private-uploads/
 
 # --- geheimen: wachtwoorden, sleutels, tokens ---
 .env

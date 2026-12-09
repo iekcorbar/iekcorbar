@@ -261,3 +261,22 @@ export function newsletterEmail({ subject, bodyHtml, unsubscribeUrl }) {
     text
   };
 }
+
+// Direct one-to-one mail from staff to a single member (Webmail compose form,
+// see api/admin/newsletter's POST). Deliberately NO unsubscribe link and not
+// gated by users.newsletter_opt_out: this is a personal message, not a
+// newsletter broadcast — the unsubscribe machinery above is for the latter.
+export function memberMailEmail({ subject, bodyHtml }) {
+  const footerHtml = `Sent personally to you by the iekcorbar staff. This address doesn't have an inbox — please reply through the website or Discord instead.`;
+
+  return {
+    subject,
+    html: wrapEmail({
+      preheader: 'A message from iekcorbar staff',
+      title: subject,
+      bodyHtml: inlineEmailStyles(bodyHtml),
+      footerHtml
+    }),
+    text: htmlToPlainText(bodyHtml)
+  };
+}

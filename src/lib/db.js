@@ -1952,28 +1952,32 @@ export const db = {
     }
   },
 
-  // NEWSLETTER — admin-only broadcast email (see api/admin/newsletter).
-  // Send-history audit trail, same fallback-to-db.json-and-return-boolean
-  // pattern as the RCON console log just above (a swallowed write here
-  // would mean staff can't tell what's already gone out, same real
-  // accountability gap).
+  // WEBMAIL / NEWSLETTER — admin-only outgoing mail (see api/admin/newsletter).
+  // The tab is now Webmail (broadcast OR one member, with attachments), but
+  // the table/DB method names stay "newsletter" for continuity. Send-history
+  // audit trail, same fallback-to-db.json-and-return-boolean pattern as the
+  // RCON console log just above (a swallowed write here would mean staff
+  // can't tell what's already gone out, same real accountability gap).
   getNewsletterHistory: async () => {
     try {
-      return await query(
-        'SELECT id, subject, body, sent_by as sentBy, recipient_count as recipientCount, sent_at as sentAt FROM newsletters ORDER BY sent_at DESC LIMIT 50'
+      const rows = await query(
+        'SELECT id, subject, body, sent_by as sentBy, recipient_count as recipientCount, recipient_type as recipientType, recipient_email as recipientEmail, attachment_names as attachmentNames, sent_at as sentAt FROM newsletters ORDER BY sent_at DESC LIMIT 50'
       );
+      // Rows written before Webmail existed have no mode columns — treat them
+      // as broadcasts so the history UI doesn't have to special-case nulls.
+      return rows.map(r => ({ ...r, recipientType: r.recipientType || 'all' }));
     } catch {
       const fb = readFallbackJson();
-      return (fb.newsletters || []).slice().reverse();
+      return (fb.newsletters || []).slice().reverse().map(r => ({ ...r, recipientType: r.recipientType || 'all' }));
     }
   },
 
-  saveNewsletterRecord: async ({ subject, body, sentBy, recipientCount }) => {
+  saveNewsletterRecord: async ({ subject, body, sentBy, recipientCount, recipientType = 'all', recipientEmail = null, attachmentNames = '' }) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     try {
       await query(
-        'INSERT INTO newsletters (id, subject, body, sent_by, recipient_count) VALUES (?, ?, ?, ?, ?)',
-        [id, subject, body, sentBy, recipientCount]
+        'INSERT INTO newsletters (id, subject, body, sent_by, recipient_count, recipient_type, recipient_email, attachment_names) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [id, subject, body, sentBy, recipientCount, recipientType, recipientEmail, attachmentNames || null]
       );
       return true;
     } catch (err) {
@@ -1982,7 +1986,11 @@ export const db = {
     try {
       const fb = readFallbackJson();
       fb.newsletters = fb.newsletters || [];
-      fb.newsletters.push({ id, subject, body, sentBy, recipientCount, sentAt: new Date().toISOString() });
+      fb.newsletters.push({
+        id, subject, body, sentBy, recipientCount,
+        recipientType, recipientEmail, attachmentNames: attachmentNames || '',
+        sentAt: new Date().toISOString()
+      });
       writeFallbackJson(fb);
       return true;
     } catch (fbErr) {

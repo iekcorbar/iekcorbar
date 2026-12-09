@@ -908,9 +908,12 @@ CREATE TABLE IF NOT EXISTS roles (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Newsletter send history (see api/admin/newsletter) — admin-only broadcast
--- email to every user who hasn't opted out (users.newsletter_opt_out). One
--- row per actual send, kept as an audit trail (same spirit as
+-- Outgoing mail history (see api/admin/newsletter) — admin-only Webmail:
+-- either a broadcast to everyone who hasn't opted out (users.newsletter_opt_out,
+-- recipient_type='all') or a direct personal mail to one member
+-- (recipient_type='member', recipient_email). attachment_names is a
+-- human-readable audit record of the one-shot files that went with it. One
+-- row per send, kept as an audit trail (same spirit as
 -- rcon_console_log/moderation_logs) and so the compose UI can show what's
 -- already gone out rather than staff guessing/resending blind.
 CREATE TABLE IF NOT EXISTS newsletters (
@@ -919,8 +922,16 @@ CREATE TABLE IF NOT EXISTS newsletters (
   body TEXT NOT NULL,
   sent_by VARCHAR(100) NOT NULL,
   recipient_count INT NOT NULL DEFAULT 0,
+  recipient_type VARCHAR(20) NOT NULL DEFAULT 'all',
+  recipient_email VARCHAR(255) DEFAULT NULL,
+  attachment_names TEXT NULL,
   sent_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Existing installs (CREATE TABLE IF NOT EXISTS above is a no-op for them):
+ALTER TABLE newsletters ADD COLUMN IF NOT EXISTS recipient_type VARCHAR(20) NOT NULL DEFAULT 'all';
+ALTER TABLE newsletters ADD COLUMN IF NOT EXISTS recipient_email VARCHAR(255) DEFAULT NULL;
+ALTER TABLE newsletters ADD COLUMN IF NOT EXISTS attachment_names TEXT NULL;
 
 -- Admin-only shared file drop (Settings > Shared Files) — admins pass
 -- plugins/configs/misc files to each other. Deliberately admin-only the same

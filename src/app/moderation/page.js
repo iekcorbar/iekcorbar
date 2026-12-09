@@ -188,11 +188,21 @@ function ModerationContent() {
   // same idea as the Wiki editor's own directory search.
   const [roleTabSearch, setRoleTabSearch] = useState('');
 
-  // Newsletter (Settings > Newsletter, admin-only)
+  // Webmail (Settings > Webmail, admin-only). State/API/table names stay
+  // "newsletter" for continuity with the old broadcast-only tab; the compose
+  // form now also mails one member and carries one-shot attachments.
   const [newsletterHistory, setNewsletterHistory] = useState([]);
   const [loadingNewsletterHistory, setLoadingNewsletterHistory] = useState(false);
   const [newsletterSubject, setNewsletterSubject] = useState('');
   const [newsletterBody, setNewsletterBody] = useState('');
+  const [newsletterMode, setNewsletterMode] = useState('all'); // 'all' = broadcast, 'member' = one recipient
+  const [newsletterTo, setNewsletterTo] = useState(''); // selected member's email when mode === 'member'
+  const [newsletterMembers, setNewsletterMembers] = useState([]);
+  const [loadingNewsletterMembers, setLoadingNewsletterMembers] = useState(false);
+  const [newsletterMemberSearch, setNewsletterMemberSearch] = useState('');
+  const [newsletterAttachments, setNewsletterAttachments] = useState([]);
+  const [uploadingNewsletterAttachment, setUploadingNewsletterAttachment] = useState(false);
+  const [newsletterAttachmentError, setNewsletterAttachmentError] = useState('');
   const [sendingNewsletter, setSendingNewsletter] = useState(false);
   const [newsletterResult, setNewsletterResult] = useState(null);
   const [newsletterError, setNewsletterError] = useState('');
@@ -962,7 +972,66 @@ function ModerationContent() {
     }
   }
 
+  async function fetchNewsletterMembers() {
+    setLoadingNewsletterMembers(true);
+    try {
+      const res = await fetch('/api/admin/newsletter/members');
+      const data = await res.json();
+      if (res.ok) setNewsletterMembers(data.members || []);
+    } catch {
+      // Silent — the picker shows a hint instead of a broken empty dropdown.
+    } finally {
+      setLoadingNewsletterMembers(false);
+    }
+  }
+
+  async function uploadNewsletterAttachments(e) {
+    const files = Array.from(e.target.files || []);
+    e.target.value = ''; // lets the same file be picked again after removal
+    if (!files.length) return;
+    if (newsletterAttachments.length + files.length > 5) {
+      setNewsletterAttachmentError('You can attach up to 5 files to one email.');
+      return;
+    }
+    setUploadingNewsletterAttachment(true);
+    setNewsletterAttachmentError('');
+    const uploaded = [];
+    for (const file of files) {
+      if (file.size > 10 * 1024 * 1024) {
+        setNewsletterAttachmentError(`${file.name} is larger than 10MB and was skipped.`);
+        continue;
+      }
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+        const res = await fetch('/api/admin/newsletter/attachments', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (res.ok) uploaded.push(data);
+        else setNewsletterAttachmentError(data.error || `Could not upload ${file.name}`);
+      } catch {
+        setNewsletterAttachmentError(`Network error while uploading ${file.name}`);
+      }
+    }
+    if (uploaded.length) setNewsletterAttachments(prev => [...prev, ...uploaded]);
+    setUploadingNewsletterAttachment(false);
+  }
+
+  async function removeNewsletterAttachment(file) {
+    try {
+      await fetch(`/api/admin/newsletter/attachments?filename=${encodeURIComponent(file.filename)}`, { method: 'DELETE' });
+    } catch {
+      // One-shot staging files get swept after 24h anyway, so a failed
+      // removal only leaves a harmless stale file behind.
+    }
+    setNewsletterAttachments(prev => prev.filter(a => a.filename !== file.filename));
+  }
+
   async function sendNewsletter() {
+    // A half-filled "one member" form must never fall through to a broadcast.
+    if (newsletterMode === 'member' && !newsletterTo) {
+      setNewsletterError('Pick a member first, or switch to all subscribed players.');
+      return;
+    }
     setSendingNewsletter(true);
     setNewsletterError('');
     setNewsletterResult(null);
@@ -970,7 +1039,12 @@ function ModerationContent() {
       const res = await fetch('/api/admin/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subject: newsletterSubject, body: newsletterBody })
+        body: JSON.stringify({
+          subject: newsletterSubject,
+          body: newsletterBody,
+          to: newsletterMode === 'all' ? 'all' : newsletterTo,
+          attachments: newsletterAttachments.map(({ filename, originalName }) => ({ filename, originalName }))
+        })
       });
       const data = await res.json();
       if (res.ok) {
@@ -978,9 +1052,14 @@ function ModerationContent() {
         setNewsletterHistory(data.history || []);
         setNewsletterSubject('');
         setNewsletterBody('');
+        setNewsletterMode('all');
+        setNewsletterTo('');
+        setNewsletterMemberSearch('');
+        setNewsletterAttachments([]);
+        setNewsletterAttachmentError('');
         setNewsletterConfirming(false);
       } else {
-        setNewsletterError(data.error || 'Failed to send newsletter');
+        setNewsletterError(data.error || 'Failed to send email');
       }
     } catch {
       setNewsletterError('Network error');
@@ -2682,14 +2761,17 @@ function ModerationContent() {
     setSettingsSubTab(subKey);
     if (subKey === 'content' && !siteContentDraft) setSiteContentDraft({ ...siteContent });
     if (subKey === 'cleanup' && inactiveCandidates.length === 0 && !loadingInactive) fetchInactiveCandidates();
-    if (subKey === 'newsletter' && newsletterHistory.length === 0 && !loadingNewsletterHistory) fetchNewsletterHistory();
+    if (subKey === 'newsletter') {
+      if (newsletterHistory.length === 0 && !loadingNewsletterHistory) fetchNewsletterHistory();
+      if (newsletterMembers.length === 0 && !loadingNewsletterMembers) fetchNewsletterMembers();
+    }
     if (subKey === 'files' && adminFiles.length === 0 && !loadingAdminFiles) fetchAdminFiles();
   };
   // Admin-only tools (roles/newsletter/files) are deliberately not STAFF_TABS
   // entries — see canAccessSettingsSubTab and the server-side checks.
   const ADMIN_ONLY_SETTINGS = {
     roles: { label: 'Roles & Permissions', Icon: ShieldCheck, description: 'Create/edit custom staff roles and choose which Staff Panel tabs each one can access. Admin-only.' },
-    newsletter: { label: 'Newsletter', Icon: Mail, description: 'Compose and send a one-off broadcast email to every opted-in player. Admin-only; a send cannot be recalled.' },
+    newsletter: { label: 'Webmail', Icon: Mail, description: 'Email one registered member or broadcast to all opted-in players, with rich formatting and attachments. Admin-only; a send cannot be recalled.' },
     files: { label: 'Shared Files', Icon: FolderLock, description: 'Share plugins, configs, and other files with other admins. Admin-only.' },
     audit: { label: 'Audit Log', Icon: History, description: 'Who changed what in the Staff Panel. Read-only, admin-only.' }
   };
@@ -6695,10 +6777,11 @@ function ModerationContent() {
             {isAdmin && effectiveSettingsSubTab === 'newsletter' && (
               <div className="max-w-2xl text-left space-y-6">
                 <p className="text-xs text-text-warm/60 max-w-2xl">
-                  Sends an email to every registered player who hasn't unsubscribed (see <code className="text-sp-gold/80">users.newsletter_opt_out</code>) — each one gets their own personalized unsubscribe link. This goes out immediately and can't be recalled once sent.
+                  Mail one registered member directly, or broadcast to everyone who hasn't unsubscribed. Messages go out immediately from the site's mailbox and can't be recalled. Direct mail is personal — it ignores the newsletter opt-out and carries no unsubscribe link. Attachments are one-shot: they're deleted after the send.
                 </p>
 
                 {newsletterError && <div className="bg-crimson/10 border border-crimson/40 text-rose-300 text-xs p-3 rounded-lg">{newsletterError}</div>}
+                {newsletterAttachmentError && <div className="bg-crimson/10 border border-crimson/40 text-rose-300 text-xs p-3 rounded-lg">{newsletterAttachmentError}</div>}
                 {newsletterResult && (
                   <div className="bg-green-500/10 border border-green-500/40 text-green-300 text-xs p-3 rounded-lg">
                     Sent to {newsletterResult.sentCount} recipient{newsletterResult.sentCount === 1 ? '' : 's'}
@@ -6708,6 +6791,56 @@ function ModerationContent() {
                 )}
 
                 <div className="space-y-3 bg-neutral-900/40 border border-sp-bronze/25 rounded-lg p-4">
+                  <div>
+                    <label className="text-[10px] text-text-warm/40 uppercase mb-1 block">To</label>
+                    <div className="flex flex-wrap gap-2 mb-2">
+                      <button
+                        type="button"
+                        onClick={() => { setNewsletterMode('all'); setNewsletterConfirming(false); }}
+                        className={`px-3 py-1.5 rounded-lg border text-[10px] font-bold uppercase cursor-pointer ${newsletterMode === 'all' ? 'border-sp-gold bg-sp-gold/15 text-sp-gold' : 'border-sp-bronze/25 text-text-warm/60 hover:text-white'}`}
+                      >
+                        All subscribed players
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setNewsletterMode('member'); setNewsletterConfirming(false); }}
+                        className={`px-3 py-1.5 rounded-lg border text-[10px] font-bold uppercase cursor-pointer ${newsletterMode === 'member' ? 'border-sp-gold bg-sp-gold/15 text-sp-gold' : 'border-sp-bronze/25 text-text-warm/60 hover:text-white'}`}
+                      >
+                        One member
+                      </button>
+                    </div>
+                    {newsletterMode === 'all' ? (
+                      <p className="text-[10px] text-text-warm/50">
+                        Every registered player with <code className="text-sp-gold/80">users.newsletter_opt_out = false</code> gets their own unsubscribe link.
+                      </p>
+                    ) : (
+                      <div className="space-y-2">
+                        <input
+                          className="w-full bg-neutral-950/60 border border-sp-bronze/30 text-white text-xs rounded-lg px-3 py-2 focus:outline-hidden focus:border-sp-gold"
+                          value={newsletterMemberSearch}
+                          onChange={e => setNewsletterMemberSearch(e.target.value)}
+                          placeholder="Filter by Minecraft name or email..."
+                        />
+                        <select
+                          className="w-full bg-neutral-950/60 border border-sp-bronze/30 text-white text-xs rounded-lg px-3 py-2 focus:outline-hidden focus:border-sp-gold"
+                          value={newsletterTo}
+                          onChange={e => { setNewsletterTo(e.target.value); setNewsletterConfirming(false); }}
+                        >
+                          <option value="">{loadingNewsletterMembers ? 'Loading members...' : 'Select a member...'}</option>
+                          {newsletterMembers
+                            .filter(m => `${m.mcUsername || ''} ${m.email}`.toLowerCase().includes(newsletterMemberSearch.trim().toLowerCase()))
+                            .map(m => (
+                              <option key={m.email} value={m.email}>
+                                {m.mcUsername || m.email}{m.mcUsername ? ` — ${m.email}` : ''}{m.optedOut ? ' (newsletter opt-out)' : ''}
+                              </option>
+                            ))}
+                        </select>
+                        {!loadingNewsletterMembers && newsletterMembers.length === 0 && (
+                          <p className="text-[10px] text-rose-300/70">Couldn't load the member list — reload the page and try again.</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
                   <div>
                     <label className="text-[10px] text-text-warm/40 uppercase">Subject</label>
                     <input
@@ -6719,20 +6852,43 @@ function ModerationContent() {
                   </div>
                   <div>
                     <label className="text-[10px] text-text-warm/40 uppercase mb-1 block">Message</label>
-                    <RichTextEditor value={newsletterBody} onChange={setNewsletterBody} placeholder="Write your announcement..." />
+                    <RichTextEditor value={newsletterBody} onChange={setNewsletterBody} placeholder="Write your message..." />
+                  </div>
+                  <div>
+                    <label className="text-[10px] text-text-warm/40 uppercase mb-1 block">Attachments (optional · max 5 files, 10MB each)</label>
+                    <input
+                      type="file"
+                      multiple
+                      disabled={uploadingNewsletterAttachment}
+                      onChange={uploadNewsletterAttachments}
+                      className="w-full text-[10px] text-text-warm/60 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-sp-bronze/20 file:text-white file:text-[10px] file:font-bold file:uppercase file:cursor-pointer disabled:opacity-50"
+                    />
+                    {uploadingNewsletterAttachment && <p className="text-[10px] text-sp-gold/70 mt-1">Uploading...</p>}
+                    {newsletterAttachments.length > 0 && (
+                      <div className="mt-2 space-y-1">
+                        {newsletterAttachments.map(f => (
+                          <div key={f.filename} className="flex items-center justify-between gap-2 bg-neutral-950/60 border border-sp-bronze/20 rounded px-2 py-1.5">
+                            <span className="text-[10px] text-text-warm/80 truncate">{f.originalName} <span className="text-text-warm/40">({(f.sizeBytes / 1024).toFixed(0)} KB)</span></span>
+                            <button type="button" onClick={() => removeNewsletterAttachment(f)} className="text-[9px] uppercase font-bold text-rose-300/80 hover:text-rose-200 cursor-pointer">Remove</button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   {!newsletterConfirming ? (
                     <button
                       onClick={() => setNewsletterConfirming(true)}
-                      disabled={!newsletterSubject.trim() || !newsletterBody.replace(/<[^>]+>/g, '').trim()}
+                      disabled={!newsletterSubject.trim() || !newsletterBody.replace(/<[^>]+>/g, '').trim() || (newsletterMode === 'member' && !newsletterTo)}
                       className="px-4 py-2 bg-sp-gold hover:bg-white disabled:opacity-40 text-black text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all cursor-pointer"
                     >
                       Review & Send
                     </button>
                   ) : (
                     <div className="bg-crimson/10 border border-crimson/40 rounded-lg p-3 space-y-2">
-                      <p className="text-[11px] text-rose-200">Send this to every subscribed player now? This can't be undone.</p>
+                      <p className="text-[11px] text-rose-200">
+                        Send this {newsletterMode === 'all' ? 'to every subscribed player' : `to ${newsletterMembers.find(m => m.email === newsletterTo)?.mcUsername || newsletterTo} (${newsletterTo})`} now? This can't be undone.
+                      </p>
                       <div className="flex gap-2">
                         <button onClick={() => setNewsletterConfirming(false)} className="flex-1 py-2 border border-sp-bronze/40 text-text-warm/60 hover:text-white text-[10px] font-bold uppercase rounded-lg cursor-pointer">Cancel</button>
                         <button onClick={sendNewsletter} disabled={sendingNewsletter} className="flex-1 py-2 bg-crimson hover:bg-red-600 disabled:opacity-50 text-white text-[10px] font-bold uppercase rounded-lg cursor-pointer">
@@ -6748,7 +6904,7 @@ function ModerationContent() {
                   {loadingNewsletterHistory ? (
                     <p className="text-xs text-text-warm/40 italic">Loading...</p>
                   ) : newsletterHistory.length === 0 ? (
-                    <p className="text-xs text-text-warm/40 italic">No newsletters sent yet.</p>
+                    <p className="text-xs text-text-warm/40 italic">No emails sent yet.</p>
                   ) : (
                     <div className="space-y-2">
                       {newsletterHistory.map(n => (
@@ -6757,7 +6913,10 @@ function ModerationContent() {
                             <span className="text-xs font-bold text-white">{n.subject}</span>
                             <span className="text-[9px] text-text-warm/40 shrink-0">{new Date(n.sentAt).toLocaleString()}</span>
                           </div>
-                          <p className="text-[10px] text-text-warm/50 mt-1">{n.recipientCount} recipient{n.recipientCount === 1 ? '' : 's'} · sent by {n.sentBy}</p>
+                          <p className="text-[10px] text-text-warm/50 mt-1">
+                            {n.recipientType === 'member' ? `To ${n.recipientEmail}` : `${n.recipientCount} recipient${n.recipientCount === 1 ? '' : 's'} · broadcast`} · sent by {n.sentBy}
+                            {n.attachmentNames ? ` · attachments: ${n.attachmentNames}` : ''}
+                          </p>
                         </div>
                       ))}
                     </div>

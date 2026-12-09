@@ -29,7 +29,7 @@ const AREAS = {
   settings_content: 'Site content',
   settings_cleanup: 'Account cleanup',
   roles: 'Roles & permissions',
-  newsletter: 'Newsletter',
+  newsletter: 'Webmail / Newsletter',
   files: 'Shared files',
   gdpr: 'Account deletion',
   shop: 'Shop',
