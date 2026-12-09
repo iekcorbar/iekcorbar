@@ -10,6 +10,10 @@ messing hoeken en slot aan. Andere boeken (gewone written books,
 Let op (audit): alle uv-waarden blijven binnen 0..32 - de textuur is 32x32,
 vierkwadranten: leer TL, pagina's TR, messing BL, rug BR.
 
+Ook hierin: `kerst_steampunk` - een LOSSE sfx voor `/playsound` in quests/
+scripts (09-12). Geen regio, geen music.yml, geen ambient en geen loop: de
+quest bepaalt zelf wanneer hij klinkt. Event-id `iekcorbar:kerst_steampunk`.
+
 Ritueel (skill pack-build): python -I scripts/make_core_pack.py  ->
 scripts/core-pack/Core-pack.zip  -> BUILD verhogen in merge-packs.py ->
 merge -> audit -> sha1 -> TE-DEPLOYEN-regel.
@@ -38,6 +42,8 @@ END_SRC = os.path.join(ROOT, "sounds", "music", "end.mp3")
 SPAWN_SRC = os.path.join(ROOT, "sounds", "music", "spawn.mp3")
 XMAS_SRC = os.path.join(ROOT, "sounds", "music", "cristmastown.mp3")
 NETHER_SRC = os.path.join(ROOT, "sounds", "music", "nether.mp3")
+# Losse SFX voor /playsound in quests/scripts: geen muziek, geen regio, geen loop.
+SFX_SRC = os.path.join(ROOT, "sounds", "sfx", "kerst_steampunk_v3.mp3")
 SPAWN_XFADE = 5.0  # s: staart en kop worden in elkaar gelegd, zodat de repeat geen naad heeft
 XMAS_XFADE = 5.0  # s: zelfde crossfade voor de kerst-ambient in cristmastown
 NETHER_XFADE = 5.0  # s: zelfde crossfade voor de nether-track (gap 0 in music.yml)
@@ -184,6 +190,17 @@ def music_ogg(src=MUSIC_SRC, fade=0.0, dur=0.0):
             return f.read()
 
 
+def one_shot_ogg(src):
+    """mp3 -> Vorbis .ogg voor /playsound: rechte conversie, geen fade/loop.
+    De quest/script kiest zelf wanneer en hoe vaak het geluid klinkt."""
+    with tempfile.TemporaryDirectory() as td:
+        out = os.path.join(td, "sfx.ogg")
+        subprocess.run([FFMPEG, "-v", "error", "-y", "-i", src, "-vn", "-map_metadata", "-1",
+                        "-c:a", "libvorbis", "-q:a", "4", out], check=True)
+        with open(out, "rb") as f:
+            return f.read()
+
+
 def loop_ogg(src, x=SPAWN_XFADE):
     """Naadloos loop-bestand: eerste x s en laatste x s kruisen in elkaar (equal-power).
     Lengte = origineel - x. Het einde loopt vanzelf door in het begin."""
@@ -230,7 +247,9 @@ def own_sounds_json():
             "music.cristmastown": {"sounds": [{"name": "iekcorbar:music/cristmastown", "stream": True}],
                                    "subtitle": ""},
             "music.nether": {"sounds": [{"name": "iekcorbar:music/nether", "stream": True}],
-                             "subtitle": ""}}
+                             "subtitle": ""},
+            # Losse quest-sfx: /playsound iekcorbar:kerst_steampunk master @s ~ ~ ~
+            "kerst_steampunk": {"sounds": [{"name": "iekcorbar:sfx/kerst_steampunk", "stream": True}]}}
 
 
 def main():
@@ -243,6 +262,8 @@ def main():
         z.writestr("assets/iekcorbar/textures/item/quest_book.png", png_bytes(build_texture()))
         z.writestr("assets/iekcorbar/models/item/quest_book.json", json.dumps(build_model(), indent=1))
         z.writestr("assets/minecraft/items/written_book.json", json.dumps(item_def(), indent=1))
+        if os.path.exists(SFX_SRC):
+            z.writestr("assets/iekcorbar/sounds/sfx/kerst_steampunk.ogg", one_shot_ogg(SFX_SRC))
         if os.path.exists(MUSIC_SRC):
             z.writestr("assets/iekcorbar/sounds/music/overworld.ogg", music_ogg(fade=6.0, dur=223.2))
             z.writestr("assets/iekcorbar/sounds/music/silence.ogg", silence_ogg())
