@@ -19,7 +19,7 @@
     "lucide-react": "^1.21.0",
     "mysql2": "^3.23.2",
     "next": "^16.3.6",
-    "nodemailer": "^9.0.5",
+    "nodemailer": "^10.6.5",
     "otplib": "^13.4.1",
     "qrcode": "^1.5.4",
     "react": "19.2.4",
@@ -30,5 +30,8 @@
   "devDependencies": {
     "eslint": "^9",
     "eslint-config-next": "16.2.9"
+  },
+  "allowScripts": {
+    "unrs-resolver@1.12.2": true
   }
 }
