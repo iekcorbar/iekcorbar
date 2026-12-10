@@ -1,7 +1,7 @@
 name: Satchel
 version: '${project.version}'
 main: com.iekcorbar.satchel.SatchelPlugin
-api-version: '26.2'
+api-version: '26.4'
 description: Backpacks in six tiers with upgrade slots - pickup, magnet, feeding and everlasting.
 author: iekcorbar
 softdepend: [AfkCinema, Gouw, Hihou, IekcorbarSiteSync, Kitchen, Kura, Relics, Sakagura, Steamworks, SteamworksAdditions, SteamworksPower, Wildlife]

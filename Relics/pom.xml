@@ -8,7 +8,7 @@
     <artifactId>Relics</artifactId>
     <!-- Lore relics: placeable props from the story of Iekcorbar (collection 1: Shoutlander's Shadow).
          Own models and sounds; uses the known history from the Story Room lore only. -->
-    <version>0.7.14</version>
+    <version>0.7.14-2604</version>
     <packaging>jar</packaging>
 
     <name>Relics</name>
@@ -17,7 +17,7 @@
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <paper.api.version>26.2.build.135-stable</paper.api.version>
+        <paper.api.version>26.4.build.58-alpha</paper.api.version>
     </properties>
 
     <repositories>

@@ -9,6 +9,7 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.Sound;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -97,7 +98,7 @@ final class Items implements Listener {
             item.setData(DataComponentTypes.CONSUMABLE, Consumable.consumable()
                     .consumeSeconds(t.remainder == KItem.Rem.BOWL ? 2.0f : drink ? 1.6f : t.nutrition <= 2 ? 0.9f : 1.6f)
                     .animation(drink ? ItemUseAnimation.DRINK : ItemUseAnimation.EAT)
-                    .sound(Key.key(drink ? "entity.generic.drink" : "entity.generic.eat"))
+                    .sound(drink ? Sound.ENTITY_GENERIC_DRINK : Sound.ENTITY_GENERIC_EAT)
                     .hasConsumeParticles(!drink).build());
             if (t.remainder == KItem.Rem.BOWL) item.setData(DataComponentTypes.USE_REMAINDER, UseRemainder.useRemainder(new ItemStack(Material.BOWL)));
             if (t.remainder == KItem.Rem.BOTTLE) item.setData(DataComponentTypes.USE_REMAINDER, UseRemainder.useRemainder(new ItemStack(Material.GLASS_BOTTLE)));

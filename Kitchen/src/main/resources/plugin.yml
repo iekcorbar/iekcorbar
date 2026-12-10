@@ -1,7 +1,7 @@
 name: Kitchen
 version: '${project.version}'
 main: com.iekcorbar.kitchen.KitchenPlugin
-api-version: '26.2'
+api-version: '26.4'
 description: Japanese farming and cooking - crops, cutting board, cooking pot, kitchen props and animated meals.
 author: iekcorbar
 softdepend: [WorldEdit, WorldGuard, AfkCinema, Gouw, Hihou, IekcorbarSiteSync, Kura, Relics, Sakagura, Satchel, Steamworks, SteamworksAdditions, SteamworksPower, Wildlife, Zukan]

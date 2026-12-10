@@ -1,7 +1,7 @@
 name: Xmas
 version: '${project.version}'
 main: com.iekcorbar.xmas.XmasPlugin
-api-version: '26.2'
+api-version: '26.4'
 softdepend: [FreeMinecraftModels, Zukan]
 description: Xmas Town building blocks and the Kerstman
 commands:

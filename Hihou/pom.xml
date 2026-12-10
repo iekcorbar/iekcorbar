@@ -10,7 +10,7 @@
          Built on the shared propkit Decor engine (see propkit/sync.py), like the zoo props.
          v0.3: BedWars etappe 0.3.0 - arenas, teams and the join flow in the bw/ module.
          v0.4: etappe 0.4.0 - generators, beds, sudden-death timeline, respawn, spectators, ReJoin. -->
-    <version>0.6.1</version>
+    <version>0.6.1-2604</version>
     <packaging>jar</packaging>
 
     <name>Hihou</name>
@@ -20,7 +20,7 @@
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <paper.api.version>26.2.build.135-stable</paper.api.version>
+        <paper.api.version>26.4.build.58-alpha</paper.api.version>
     </properties>
 
     <repositories>

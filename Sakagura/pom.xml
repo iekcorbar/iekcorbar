@@ -8,7 +8,7 @@
     <artifactId>Sakagura</artifactId>
     <!-- Brewing + fruit garden: cauldron, distilling, cask aging, quality, drunkenness; new crops.
          Replaces the old Brewery plugin; own code, recipes based on the iekcorbar.com /brewing recipes. -->
-    <version>0.8.3</version>
+    <version>0.8.3-2604</version>
     <packaging>jar</packaging>
 
     <name>Sakagura</name>
@@ -17,7 +17,7 @@
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <paper.api.version>26.2.build.135-stable</paper.api.version>
+        <paper.api.version>26.4.build.58-alpha</paper.api.version>
     </properties>
 
     <repositories>

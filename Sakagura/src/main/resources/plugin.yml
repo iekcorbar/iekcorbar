@@ -1,7 +1,7 @@
 name: Sakagura
 version: '${project.version}'
 main: com.iekcorbar.sakagura.Sakagura
-api-version: '26.2'
+api-version: '26.4'
 description: Brewing and a fruit garden - cauldron, distilling, sake casks, quality, drunkenness.
 author: iekcorbar
 softdepend: [WorldEdit, WorldGuard, AfkCinema, Gouw, Hihou, IekcorbarSiteSync, Kitchen, Kura, Relics, Satchel, Steamworks, SteamworksAdditions, SteamworksPower, Wildlife, Zukan]

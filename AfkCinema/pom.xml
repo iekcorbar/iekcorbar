@@ -3,7 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.iekcorbar</groupId>
   <artifactId>AfkCinema</artifactId>
-  <version>0.3.2</version>
+  <version>0.3.2-2604</version>
   <packaging>jar</packaging>
   <name>AfkCinema</name>
   <description>AFK-detectie + server-gestuurde cinematische camera - inspired by the ji-afk-cinematic client mod, herimplemented voor Paper.</description>
@@ -11,7 +11,7 @@
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <paper.api.version>26.2.build.135-stable</paper.api.version>
+    <paper.api.version>26.4.build.58-alpha</paper.api.version>
   </properties>
 
   <repositories>

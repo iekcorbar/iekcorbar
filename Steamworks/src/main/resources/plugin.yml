@@ -1,7 +1,7 @@
 name: Steamworks
 version: '${project.version}'
 main: com.iekcorbar.steamworks.SteamworksPlugin
-api-version: '26.2'
+api-version: '26.4'
 description: Steampunk/Japanese kinetic machines - shafts, cogwheels, cranks, water wheels, millstones and steam hammers.
 author: iekcorbar
 softdepend: [FreeMinecraftModels, AfkCinema, Gouw, Hihou, IekcorbarSiteSync, Kitchen, Kura, Relics, Sakagura, Satchel, SteamworksAdditions, Wildlife, Zukan]

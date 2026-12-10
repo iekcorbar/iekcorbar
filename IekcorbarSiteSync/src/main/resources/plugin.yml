@@ -7,7 +7,7 @@ name: IekcorbarSiteSync
 # makes pom.xml the single source of truth instead.
 version: ${project.version}
 main: com.iekcorbar.sitesync.IekcorbarSiteSync
-api-version: '26.2'
+api-version: '26.4'
 description: Bridge plugin between Minecraft Server, Iekcorbar Website and MySQL
 author: Iekcorbar
 softdepend: [WorldGuard, Vault, Jobs, Lands, PlaceholderAPI, Votifier, AfkCinema, Gouw, Hihou, Kitchen, Kura, Relics, Sakagura, Satchel, Steamworks, SteamworksAdditions, SteamworksPower, Wildlife, Zukan]

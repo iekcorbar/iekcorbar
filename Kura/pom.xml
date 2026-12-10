@@ -8,7 +8,7 @@
     <artifactId>Kura</artifactId>
     <!-- Kura: storage network (terminals, cables, filters, wireless access).
          Behaviour inspired by the MIT-licensed Toms Simple Storage mod; own code, models and textures. -->
-    <version>0.1.11</version>
+    <version>0.1.11-2604</version>
     <packaging>jar</packaging>
 
     <name>Kura</name>
@@ -17,7 +17,7 @@
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <paper.api.version>26.2.build.135-stable</paper.api.version>
+        <paper.api.version>26.4.build.58-alpha</paper.api.version>
     </properties>
 
     <repositories>

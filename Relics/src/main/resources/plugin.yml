@@ -1,7 +1,7 @@
 name: Relics
 version: '${project.version}'
 main: com.iekcorbar.relics.RelicsPlugin
-api-version: '26.2'
+api-version: '26.4'
 description: Lore relics - placeable props from the story of Iekcorbar.
 author: iekcorbar
 softdepend: [AfkCinema, Gouw, Hihou, IekcorbarSiteSync, Kitchen, Kura, Sakagura, Satchel, Steamworks, SteamworksAdditions, SteamworksPower, Wildlife, Zukan]

@@ -5,14 +5,14 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.iekcorbar</groupId>
     <artifactId>FriendInvite</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.0-2604</version>
     <packaging>jar</packaging>
     <name>FriendInvite</name>
     <properties>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <paper.api.version>26.2.build.135-stable</paper.api.version>
+        <paper.api.version>26.4.build.58-alpha</paper.api.version>
     </properties>
     <repositories>
         <repository>

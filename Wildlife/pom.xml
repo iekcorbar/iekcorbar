@@ -8,7 +8,7 @@
     <artifactId>Wildlife</artifactId>
     <!-- New wildlife (added next to vanilla mobs, never replacing them) with FreeMinecraftModels models,
          a field journal and a Wildlife advancement tab. Inspired by the MIT-licensed Naturalist mod; own models. -->
-    <version>0.9.31</version>
+    <version>0.9.31-2604</version>
     <packaging>jar</packaging>
 
     <name>Wildlife</name>
@@ -17,7 +17,7 @@
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <paper.api.version>26.2.build.135-stable</paper.api.version>
+        <paper.api.version>26.4.build.58-alpha</paper.api.version>
     </properties>
 
     <repositories>

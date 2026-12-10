@@ -1,7 +1,7 @@
 name: FriendInvite
 version: '${project.version}'
 main: com.iekcorbar.friendinvite.FriendInvitePlugin
-api-version: '26.2'
+api-version: '26.4'
 description: Custom bring-a-friend rewards, fully self-contained.
 author: iekcorbar
 softdepend: [Kitchen, Relics]

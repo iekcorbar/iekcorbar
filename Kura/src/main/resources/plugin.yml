@@ -1,7 +1,7 @@
 name: Kura
 version: '${project.version}'
 main: com.iekcorbar.kura.KuraPlugin
-api-version: '26.2'
+api-version: '26.4'
 description: Storage network - one terminal over all your chests, crafting terminal, cables, filters, hoppers and wireless access.
 author: iekcorbar
 softdepend: [AfkCinema, Gouw, Hihou, IekcorbarSiteSync, Kitchen, Relics, Sakagura, Satchel, Steamworks, SteamworksAdditions, SteamworksPower, Wildlife, Zukan]

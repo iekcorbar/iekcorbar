@@ -650,7 +650,7 @@ final class Kinetics {
             if (!n.world.isChunkLoaded(bx >> 4, bz >> 4)) continue;
             FluidData fd = n.world.getFluidData(bx, by, bz);
             Fluid type = fd.getFluidType();
-            if (type != Fluid.WATER && type != Fluid.FLOWING_WATER) continue;
+            if (type != Fluid.WATER) continue; // 26.4: FLOWING_WATER is gone; flowing water is Fluid.WATER
             Vector flow = fd.computeFlowDirection(new Location(n.world, bx, by, bz));
             if (flow.lengthSquared() < 1e-4) continue;
             double dot = flow.dot(a.clone().crossProduct(vec(d)));

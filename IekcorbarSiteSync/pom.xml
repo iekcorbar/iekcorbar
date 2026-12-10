@@ -37,7 +37,7 @@
           1.15.2 (2026-10-26): trader-book swap generalized to a marker map
           (BookManager.TRADER_BOOK_MARKERS) - the Sakagura Brewer's Manual can now
           be sold by wandering traders too (wanderingtrades/trades/brewers_manual.yml). -->
-    <version>1.19.2</version>
+    <version>1.19.2-2604</version>
     <packaging>jar</packaging>
 
     <name>IekcorbarSiteSync</name>
@@ -50,7 +50,7 @@
         <!-- The live server's actual version Ã¢â‚¬â€ default builds (what actually
              gets shipped) always compile against this. 26.2 since
              2026-09-27 (was 26.2.build.135-stable). -->
-        <paper.api.version>26.2.build.135-stable</paper.api.version>
+        <paper.api.version>26.4.build.58-alpha</paper.api.version>
     </properties>
 
     <repositories>
@@ -177,7 +177,7 @@
         <profile>
             <id>paper-26.1</id>
             <properties>
-                <paper.api.version>26.2.build.135-stable</paper.api.version>
+                <paper.api.version>26.4.build.58-alpha</paper.api.version>
             </properties>
         </profile>
     </profiles>
