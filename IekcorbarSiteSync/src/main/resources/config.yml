@@ -33,6 +33,17 @@ season-sync:
   enabled: true
   every-seconds: 300
 
+# No hostile mobs / EliteMobs in these WorldGuard region ids. Passive animals
+# are allowed. EliteMobs keeps trying to spawn event bosses in cristmastown even
+# though its WorldGuard flags deny it (it logs "Trying spawn again" forever):
+# at deploy time those three flags (elitemobs-events, elitemob-spawning,
+# mob-spawning) go to ALLOW and this listener enforces the rule instead.
+# Only the listed regions are affected; outside them nothing changes.
+no-spawn-regions:
+  enabled: true
+  regions:
+    - cristmastown
+
 # The weekly Gazette. The WEBSITE composes the edition (news_posts, events,
 # community numbers) and enqueues `gazette publish <issue> <base64>` into
 # site_command_queue; we only turn it into books/weekly_gazette.txt and hand

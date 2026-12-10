@@ -37,7 +37,10 @@
           1.15.2 (2026-10-26): trader-book swap generalized to a marker map
           (BookManager.TRADER_BOOK_MARKERS) - the Sakagura Brewer's Manual can now
           be sold by wandering traders too (wanderingtrades/trades/brewers_manual.yml). -->
-    <version>1.19.2</version>
+    <!-- 1.19.3 (2026-12-10): no-spawn-regions (cristmastown) - cancel hostile mob
+         spawns and remove EliteMobs bosses (also passive-base ones) in the region,
+         so EliteMobs stops retrying once its three WorldGuard flags are ALLOW. -->
+    <version>1.19.3</version>
     <packaging>jar</packaging>
 
     <name>IekcorbarSiteSync</name>

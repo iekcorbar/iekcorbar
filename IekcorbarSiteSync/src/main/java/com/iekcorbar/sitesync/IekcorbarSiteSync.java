@@ -81,6 +81,10 @@ public class IekcorbarSiteSync extends JavaPlugin implements Listener {
         musicManager.start();
         bookManager.enable();
 
+        // EliteMobs keeps retrying spawns in WorldGuard regions where the spawn
+        // flags are deny (cristmastown). See NoSpawnRegions + the deploy notes.
+        new NoSpawnRegions(this).enable();
+
         // The weekly Gazette — written by the website, delivered through the
         // command queue, with an in-game lectern and a Sunday auto-publish call.
         gazette = new Gazette(this, bookManager);
