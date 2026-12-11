@@ -14,6 +14,9 @@ spawning:
   near-radius: 64
   # chance (0-1) that an animal is the rare colour variant
   rare-chance: 0.025
+  # WorldGuard region ids where wildlife is decoration: animals spawned there (or wandering in)
+  # are kept when their chunk unloads, instead of vanishing like ordinary scarce wildlife.
+  keep-in-regions: [cristmastown]
   # chance (0-1) that an underground player gets a CAVE-species try (steam dragons): a floor with
   # headroom 14-30 blocks away, at most groupMax within 48 blocks - finding one is a real event
   cave-chance: 0.06

@@ -1,6 +1,10 @@
 package com.iekcorbar.wildlife;
 
 import com.destroystokyo.paper.event.entity.TurtleLayEggEvent;
+import com.sk89q.worldedit.bukkit.BukkitAdapter;
+import com.sk89q.worldguard.WorldGuard;
+import com.sk89q.worldguard.protection.ApplicableRegionSet;
+import com.sk89q.worldguard.protection.regions.ProtectedRegion;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -48,8 +52,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -95,11 +101,14 @@ final class Animals implements Listener {
     final NamespacedKey autoNameKey, hungerKey, speciesKey, rareKey, modelKey, keptKey, babyKey, growKey, frozenKey, breedKey, birthKey, ageKey, trickKey;
     final Breeding breeding;
     private final Map<UUID, Animal> animals = new HashMap<>();
-    private boolean warnedModels;
+    /** WorldGuard regions where wildlife stays: no chunk-unload despawn (cristmastown). */
+    private final Set<String> keepRegions = new HashSet<>();
+    private boolean warnedModels, warnedRegions;
     private final Brain brain;
 
     Animals(WildlifePlugin plugin) {
         this.plugin = plugin;
+        keepRegions.addAll(plugin.getConfig().getStringList("spawning.keep-in-regions"));
         speciesKey = new NamespacedKey(plugin, "species");
         keptKey = new NamespacedKey(plugin, "kept");
         rareKey = new NamespacedKey(plugin, "rare");
@@ -143,8 +152,11 @@ final class Animals implements Listener {
         List<String> looks = s.models();
         String adult = look != null ? look : ender ? "wl_dragon_ender" : isRare ? s.rareModel() : looks.get(ThreadLocalRandom.current().nextInt(looks.size()));
         String model = isBaby ? adult + "_baby" : adult;
+        at = clearSpot(at, s);   // never spawn into a wall: the base mob would suffocate
+        boolean keep = inKeepRegion(at);
         Entity e = at.getWorld().spawnEntity(at, s.base, org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM, en -> {
             PersistentDataContainer pdc = en.getPersistentDataContainer();
+            if (keep) pdc.set(keptKey, PersistentDataType.BYTE, (byte) 1);
             pdc.set(speciesKey, PersistentDataType.STRING, s.id());
             pdc.set(rareKey, PersistentDataType.BYTE, (byte) (isRare ? 1 : 0));
             pdc.set(modelKey, PersistentDataType.STRING, model);
@@ -273,6 +285,43 @@ final class Animals implements Listener {
         a.attached = plugin.fmm().attach(a.entity, a.model);
     }
 
+    /**
+     * Never spawn inside a solid block. A horse-based deer spawned against a wall
+     * suffocates within a minute (owner 11-12, cristmastown). Lift the spawn point
+     * until the feet and the head blocks are clear, at most six blocks.
+     */
+    private Location clearSpot(Location at, Species s) {
+        Location spot = at.clone();
+        World w = spot.getWorld();
+        int headBlocks = s.scale >= 1.5 ? 2 : 1;
+        for (int i = 0; i < 6; i++) {
+            boolean bad = w.getBlockAt(spot).getType().isSolid();
+            for (int h = 1; h <= headBlocks && !bad; h++) {
+                bad = w.getBlockAt(spot.getBlockX(), spot.getBlockY() + h, spot.getBlockZ()).getType().isSolid();
+            }
+            if (!bad) break;
+            spot.add(0, 1, 0);
+        }
+        return spot;
+    }
+
+    /** True when the location is inside one of spawning.keep-in-regions (WorldGuard). */
+    private boolean inKeepRegion(Location at) {
+        if (keepRegions.isEmpty() || Bukkit.getPluginManager().getPlugin("WorldGuard") == null) return false;
+        try {
+            ApplicableRegionSet set = WorldGuard.getInstance().getPlatform().getRegionContainer()
+                    .createQuery().getApplicableRegions(BukkitAdapter.adapt(at));
+            for (ProtectedRegion region : set) if (keepRegions.contains(region.getId())) return true;
+        } catch (Throwable e) {
+            keepRegions.clear(); // a WorldGuard API mismatch must never break spawning
+            if (!warnedRegions) {
+                warnedRegions = true;
+                plugin.getLogger().warning("WorldGuard region lookup failed; animals will despawn again: " + e);
+            }
+        }
+        return false;
+    }
+
     @EventHandler
     public void onLoad(EntitiesLoadEvent e) {
         for (Entity en : e.getEntities()) {
@@ -280,12 +329,13 @@ final class Animals implements Listener {
         }
     }
 
-    /** Unnamed animals don't outlive their chunk: wildlife stays scarce and is respawned near players. */
+    /** Unnamed animals don't outlive their chunk: wildlife stays scarce and is respawned near players.
+     *  Exception: animals spawned in (or wandered into) a spawning.keep-in-regions region. */
     @EventHandler
     public void onUnload(EntitiesUnloadEvent e) {
         for (Entity en : e.getEntities()) {
             Animal a = animals.remove(en.getUniqueId());
-            if (a != null && !kept(en)) en.remove();
+            if (a != null && !kept(en) && !inKeepRegion(en.getLocation())) en.remove();
         }
     }
 
