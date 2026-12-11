@@ -47,9 +47,11 @@ public final class RelicsPlugin extends JavaPlugin implements TabExecutor {
      * 0.7.11 (owner): NO relic is craftable any more - every relic is crate/event stock.
      * Hard-coded on purpose: an old server config.yml with crafting.<id>: true would otherwise
      * re-enable a recipe after an update. To re-enable one later, add an explicit exception here.
+     * 0.7.15 (owner): all gingerbread is craftable, so the Cookie Plate and Gingerbread House
+     * are now explicit exceptions; every other relic stays crate/event/staff only.
      */
     boolean craftable(RelicType t) {
-        return false;
+        return t == RelicType.COOKIE_PLATE || t == RelicType.GINGERBREAD_HOUSE;
     }
 
     // ------------------------------------------------------------ shop crates (0.5.0)
@@ -131,7 +133,10 @@ public final class RelicsPlugin extends JavaPlugin implements TabExecutor {
      * the winner's prizes and crate itself stay off the shop's random shelves.
      */
     boolean randomStock(RelicType t) {
-        return !craftable(t) && t.use != RelicType.Use.GIFT && t.use != RelicType.Use.CALENDAR
+        // The two gingerbread relics are craftable since 0.7.15, but keep their old
+        // crate stock too - making them craftable should not remove them from draws.
+        return (!craftable(t) || t == RelicType.COOKIE_PLATE || t == RelicType.GINGERBREAD_HOUSE)
+                && t.use != RelicType.Use.GIFT && t.use != RelicType.Use.CALENDAR
                 && t != RelicType.EASTER_EGG && t != RelicType.COUNTDOWN_BOARD && t != RelicType.BLOOD_TOKEN
                 && t.collection != RelicType.Collection.GAMENIGHT;
     }
@@ -175,6 +180,7 @@ public final class RelicsPlugin extends JavaPlugin implements TabExecutor {
     private Discs discs;
     private Adv adv;
     private GameNight gameNight;
+    private GingerbreadArmorRecipes gingerbreadArmor;
 
     GameNight gameNight() {
         return gameNight;
@@ -201,6 +207,10 @@ public final class RelicsPlugin extends JavaPlugin implements TabExecutor {
         getServer().getPluginManager().registerEvents(relics.giftBoxes(), this);
         getServer().getPluginManager().registerEvents(relics.hangings(), this);
         relics.registerRecipes();
+        // The MMOItems gingerbread armour (2018 Xmas set) is crafted in a normal
+        // table too - registrations live in our plugin, the items stay MMOItems.
+        gingerbreadArmor = new GingerbreadArmorRecipes(this);
+        gingerbreadArmor.register();
         discs = new Discs(this);
         getServer().getPluginManager().registerEvents(discs, this);
         discs.registerRecipes();
@@ -229,6 +239,7 @@ public final class RelicsPlugin extends JavaPlugin implements TabExecutor {
     public void onDisable() {
         if (relics != null && !getServer().isStopping()) relics.removeAllDisplays(); // vanish with the server anyway
         if (discs != null && !getServer().isStopping()) discs.unregisterRecipes();
+        if (gingerbreadArmor != null && !getServer().isStopping()) gingerbreadArmor.unregister();
     }
 
     Adv adv() {
@@ -241,6 +252,10 @@ public final class RelicsPlugin extends JavaPlugin implements TabExecutor {
 
     Treats treats() {
         return treats;
+    }
+
+    GingerbreadArmorRecipes gingerbreadArmor() {
+        return gingerbreadArmor;
     }
 
     Discs discs() {

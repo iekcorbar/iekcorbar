@@ -447,6 +447,7 @@ final class Relics implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         e.getPlayer().discoverRecipes(recipeKeys);
+        if (plugin.gingerbreadArmor() != null) e.getPlayer().discoverRecipes(plugin.gingerbreadArmor().keys());
     }
 
     /** Relic items (paper underneath) never count as paper in other recipes. */
