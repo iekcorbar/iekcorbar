@@ -508,7 +508,7 @@ final class Relics implements Listener {
             Block part = target.getRelative(0, i, 0);
             if (!part.isReplaceable() || at(part) != null) return;
         }
-        if (t.base == RelicType.Base.SOLID
+        if ((t.base == RelicType.Base.SOLID || t.base == RelicType.Base.SOLID_LIGHT)
                 && !target.getWorld().getNearbyEntities(BoundingBox.of(target).expand(0, h - 1, 0).shift(0, (h - 1) / 2.0, 0), en -> en instanceof LivingEntity).isEmpty()) return;
         BlockState old = target.getState();
         setBase(target, t, h, t.light);
@@ -556,13 +556,29 @@ final class Relics implements Listener {
         for (int i = 0; i < h; i++) {
             Block part = b.getRelative(0, i, 0);
             if (t.base == RelicType.Base.LIGHT && i == 0) {
-                Light l = (Light) Material.LIGHT.createBlockData();
-                l.setLevel(Math.max(1, Math.min(15, light)));
-                part.setBlockData(l, false);
+                setLight(part, light);
             } else if (t.base == RelicType.Base.SOLID) {
                 part.setType(Material.BARRIER, false);
+            } else if (t.base == RelicType.Base.SOLID_LIGHT) {
+                // Collision and light in two blocks: the barrier is invisible, the
+                // light block goes above (or below for a hanging lantern under a roof).
+                part.setType(Material.BARRIER, false);
+                setLight(lightBlock(part), light);
             }
         }
+    }
+
+    /** Where the separate light block of a SOLID_LIGHT relic lives: above, else below. */
+    private static Block lightBlock(Block part) {
+        Block above = part.getRelative(0, 1, 0);
+        return above.isReplaceable() ? above : part.getRelative(0, -1, 0);
+    }
+
+    private static void setLight(Block block, int level) {
+        if (!block.isReplaceable()) return;
+        Light l = (Light) Material.LIGHT.createBlockData();
+        l.setLevel(Math.max(1, Math.min(15, level)));
+        block.setBlockData(l, false);
     }
 
     private int height(Relic r) {
@@ -680,7 +696,7 @@ final class Relics implements Listener {
             if (r.type == RelicType.RED_PAPER_LANTERN && r.lit) d.setBrightness(new Display.Brightness(15, 15)); // the paper glows from within
             if (r.type.effect == RelicType.Effect.TWINKLE) d.setBrightness(new Display.Brightness(12, 15)); // lights glow
         });
-        if (r.type.base != RelicType.Base.SOLID) {
+        if (r.type.base == RelicType.Base.LIGHT || r.type.base == RelicType.Base.NONE) {
             float w = r.type == RelicType.SETTLERS_GRAVE && r.mount.equals("floor") ? 2.2f : r.type == RelicType.CREATURE_RIBCAGE && r.mount.equals("floor") ? 2.7f : r.type == RelicType.COUNTDOWN_BOARD ? 2.6f : r.type == RelicType.NOTICE_BOARD ? 1.1f * r.type.scale : r.type == RelicType.ONSEN_TUB ? 1.3f : r.type == RelicType.KOTATSU || r.type == RelicType.SNOW_PINE ? 1.0f : r.type == RelicType.WISH_TREE ? 1.1f * r.type.scale : r.type == RelicType.TORII_GATE ? 3.0f : r.type == RelicType.NOREN ? 2.3f : r.type == RelicType.BONE_XYLOPHONE && r.mount.equals("floor") ? 1.9f : r.type == RelicType.GRAMOPHONE && r.mount.equals("floor") ? 1.1f : r.type == RelicType.GIFT_BOX && r.mount.equals("floor") ? 1.2f : r.type == RelicType.LOVERS_BENCH && r.mount.equals("floor") ? 1.9f : r.type == RelicType.CREATURE_RIBCAGE || r.type == RelicType.ASH_PILE || !r.mount.equals("floor") ? 0.9f : 0.7f;
             float hh = r.type == RelicType.SETTLERS_GRAVE && r.mount.equals("floor") ? 2.9f : r.type == RelicType.CREATURE_RIBCAGE && r.mount.equals("floor") ? 2.4f : r.type == RelicType.COUNTDOWN_BOARD && r.mount.equals("wall") ? 2.0f : r.type == RelicType.COUNTDOWN_BOARD ? 4.8f : !r.mount.equals("floor") ? 1.0f : switch (r.type) {
                 case NOTICE_BOARD -> 1.65f * r.type.scale;
@@ -801,6 +817,10 @@ final class Relics implements Listener {
         for (int i = 0; i < height(r); i++) {
             Block part = r.world.getBlockAt(r.x, r.y + i, r.z);
             if (part.getType() == Material.BARRIER || part.getType() == Material.LIGHT) part.setType(Material.AIR, true);
+        }
+        if (r.type.base == RelicType.Base.SOLID_LIGHT) {
+            Block lamp = lightBlock(r.world.getBlockAt(r.x, r.y, r.z));
+            if (lamp.getType() == Material.LIGHT) lamp.setType(Material.AIR, true);
         }
         if (drop) r.world.dropItemNaturally(r.center(), item(r.type, 1));
         for (ItemStack it : new ArrayList<>(r.gifts)) r.world.dropItemNaturally(r.center(), it);
@@ -929,7 +949,13 @@ final class Relics implements Listener {
                     r.readGift(f[9]);
                 }
                 if (f.length > 10) r.staffPlaced = f[10].equals("1");
-                if (at(r.world.getBlockAt(r.x, r.y, r.z)) != null) continue;
+                Block loadedBase = r.world.getBlockAt(r.x, r.y, r.z);
+                if (at(loadedBase) != null) continue;
+                // 0.7.16: lanterns moved from a plain LIGHT base to barrier + separate
+                // light block. Convert ones placed by older versions when their chunk loads.
+                if (r.type.base == RelicType.Base.SOLID_LIGHT && loadedBase.getType() == Material.LIGHT) {
+                    setBase(loadedBase, r.type, 1, r.type.light);
+                }
                 index(r);
                 draw(r);
             } catch (Exception ex) {
@@ -1252,12 +1278,11 @@ final class Relics implements Listener {
                 r.lit = !r.lit;
                 r.count = r.lit ? 0 : 1;   // the count column stores 1 = doused
                 Block base = r.world.getBlockAt(r.x, r.y, r.z);
+                Block lamp = r.type.base == RelicType.Base.SOLID_LIGHT ? lightBlock(base) : base;
                 if (r.lit) {
-                    Light l = (Light) Material.LIGHT.createBlockData();
-                    l.setLevel(Math.max(1, Math.min(15, r.type.light)));
-                    base.setBlockData(l, false);
-                } else if (base.getType() == Material.LIGHT) {
-                    base.setType(Material.BARRIER, false);
+                    setLight(lamp, r.type.light);
+                } else if (lamp.getType() == Material.LIGHT) {
+                    lamp.setType(r.type.base == RelicType.Base.SOLID_LIGHT ? Material.AIR : Material.BARRIER, false);
                 }
                 draw(r); // not just relook: the display gains or loses its glow brightness
                 r.world.playSound(r.center(), r.lit ? "minecraft:block.lantern.place" : "minecraft:block.lantern.break", 0.9f, r.lit ? 1.1f : 0.8f);

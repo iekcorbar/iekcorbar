@@ -27,7 +27,7 @@ enum RelicType {
     TORN_SETTLEMENT_BANNER(Collection.SHADOW, "Torn Settlement Banner", "The banner of the First Settlement. The claw marks are still there.",
             Base.NONE, 5, 0, "torn_settlement_banner", "torn_settlement_banner_wall", null, Effect.SWAY, Use.NONE, 4.5f, false),
     CHARRED_OUTPOST_LANTERN(Collection.SHADOW, "Charred Outpost Lantern", "Pulled from the ashes of the first outpost. It never quite goes out.",
-            Base.LIGHT, 1, 11, "charred_outpost_lantern", "charred_outpost_lantern_wall", "charred_outpost_lantern_hanging", Effect.FLAME, Use.NONE, 1.5f, false),
+            Base.SOLID_LIGHT, 1, 11, "charred_outpost_lantern", "charred_outpost_lantern_wall", "charred_outpost_lantern_hanging", Effect.FLAME, Use.NONE, 1.5f, false),
     VIGIL_CANDLES("Vigil Candles", "Lit for the settlers who did not make it to the Guild.",
             Base.LIGHT, 1, 9, "vigil_candles", null, null, Effect.FLAME),
     SETTLERS_GRAVE(Collection.SHADOW, "Settler's Grave", "A settler of the First Settlement. The stone remembers the last to fall on this server.",
@@ -53,9 +53,9 @@ enum RelicType {
     STRING_LIGHTS(Collection.XMAS, "String Lights", "Hang them on a wall or from a ceiling.",
             Base.LIGHT, 1, 7, "string_lights_ceiling", "string_lights", "string_lights_ceiling", Effect.TWINKLE, Use.NONE, 1f),
     STEAM_LANTERN(Collection.XMAS, "Brass Steam Lantern", "Warm light and a little puff of steam.",
-            Base.LIGHT, 1, 14, "steam_lantern", "steam_lantern_wall", "steam_lantern_hanging", Effect.STEAM, Use.NONE, 2f),
+            Base.SOLID_LIGHT, 1, 14, "steam_lantern", "steam_lantern_wall", "steam_lantern_hanging", Effect.STEAM, Use.NONE, 2f),
     SNOW_LANTERN(Collection.XMAS, "Snow Lantern", "A yukimi stone lantern, capped with snow.",
-            Base.LIGHT, 1, 12, "snow_lantern", null, null, Effect.NONE, Use.NONE, 2f),
+            Base.SOLID_LIGHT, 1, 12, "snow_lantern", null, null, Effect.NONE, Use.NONE, 2f),
     GIANT_CANDY_CANE(Collection.XMAS, "Giant Candy Cane", "Nearly four blocks of peppermint. Right-click it with a dye to repaint the stripes.",
             Base.SOLID, 2, 0, "candy_cane_giant", null, null, Effect.NONE, Use.CANE, 2f),
     KADOMATSU(Collection.XMAS, "Kadomatsu", "Bamboo and pine to welcome the new year.",
@@ -107,7 +107,7 @@ enum RelicType {
     SHIMENAWA(Collection.NEW_YEAR, "Shimenawa", "A sacred rope with paper streamers. Hang it on a wall or ceiling.",
             Base.NONE, 1, 0, "shimenawa_ceiling", "shimenawa", "shimenawa_ceiling", Effect.NONE, Use.NONE, 1f),
     RED_PAPER_LANTERN(Collection.NEW_YEAR, "Red Paper Lantern", "A chochin for the festival nights. Right-click to light or douse it; right-click with a dye to change its colour.",
-            Base.LIGHT, 1, 15, "red_paper_lantern", null, "red_paper_lantern_hanging", Effect.SWAY, Use.LANTERN, 1f),
+            Base.SOLID_LIGHT, 1, 15, "red_paper_lantern", null, "red_paper_lantern_hanging", Effect.SWAY, Use.LANTERN, 1f),
     CONFETTI_CANNON(Collection.NEW_YEAR, "Confetti Cannon", "Right-click. Stand back.",
             Base.NONE, 1, 0, "confetti_cannon", null, null, Effect.NONE, Use.CONFETTI, 1f),
     CHAMPAGNE_TOWER(Collection.NEW_YEAR, "Sparkling Cider Tower", "Take a glass with a right-click; refill it with Sparkling Cider.",
@@ -129,11 +129,11 @@ enum RelicType {
     WISHING_WELL(Collection.VALENTINE, "Wishing Well", "Right-click with a gold nugget: one coin, one wish, five seconds of believing.",
             Base.SOLID, 1, 0, "wishing_well", null, null, Effect.NONE, Use.WISH, 2f),
     SWAN_LANTERN(Collection.VALENTINE, "Twin Swan Lantern", "Two swans, one lamp. They pair for life - the lamp knows it.",
-            Base.LIGHT, 1, 12, "swan_lantern", null, null, Effect.FLAME, Use.NONE, 2f),
+            Base.SOLID_LIGHT, 1, 12, "swan_lantern", null, null, Effect.FLAME, Use.NONE, 2f),
     VALENTINE_BANNER(Collection.VALENTINE, "Valentine Banner", "Deep rose velvet with a stitched heart. The seamstress sewed it twice.",
             Base.NONE, 1, 0, "valentine_banner_wall", "valentine_banner_wall", null, Effect.SWAY, Use.NONE, 1f),
     HEART_LANTERN(Collection.VALENTINE, "Heart Lantern", "A paper lantern with a heart cut in. On the tenth of February the town is all glow.",
-            Base.LIGHT, 1, 13, "heart_lantern", "heart_lantern_wall", "heart_lantern_hanging", Effect.TWINKLE, Use.NONE, 1f),
+            Base.SOLID_LIGHT, 1, 13, "heart_lantern", "heart_lantern_wall", "heart_lantern_hanging", Effect.TWINKLE, Use.NONE, 1f),
     TEDDY_BEAR(Collection.VALENTINE, "Teddy Bear", "Button eyes, stitched smile. Right-click to change his pose - arms up means hug.",
             Base.NONE, 1, 0, "teddy_bear", null, null, Effect.NONE, Use.POSE, 1f),
     CANDY_HEART_JAR(Collection.VALENTINE, "Candy Heart Jar", "Take one with a right-click; refill it with Chocolate Hearts.",
@@ -212,7 +212,7 @@ enum RelicType {
     ONSEN_TUB(Collection.ONSEN, "Hinoki Bath Tub", "A cypress tub, steaming gently. Nobody remembers filling it.",
             Base.NONE, 1, 0, "onsen_tub", null, null, Effect.STEAM, Use.NONE, 2f),
     ONSEN_LANTERN(Collection.ONSEN, "Snow-Viewing Lantern", "A stone lantern with a wide roof, built to hold the snow and the light.",
-            Base.LIGHT, 1, 12, "onsen_lantern", null, null, Effect.FLAME, Use.NONE, 2f),
+            Base.SOLID_LIGHT, 1, 12, "onsen_lantern", null, null, Effect.FLAME, Use.NONE, 2f),
     KOTATSU(Collection.ONSEN, "Kotatsu", "A low heated table under a heavy blanket. Nobody has ever left it willingly.",
             Base.NONE, 1, 0, "kotatsu", null, null, Effect.NONE, Use.NONE, 1f),
     SNOW_BUNNY(Collection.ONSEN, "Snow Bunny", "Two berries for eyes, two leaves for ears. Right-click to perk the ears up.",
@@ -321,8 +321,8 @@ enum RelicType {
         }
     }
 
-    /** SOLID = barrier (you bump into it); LIGHT = invisible light block; NONE = nothing (walk through). */
-    enum Base { SOLID, LIGHT, NONE }
+    /** SOLID = barrier (you bump into it); LIGHT = invisible light block; SOLID_LIGHT = barrier + a separate light block next to it; NONE = walk through. */
+    enum Base { SOLID, LIGHT, SOLID_LIGHT, NONE }
 
     enum Effect { NONE, SKULL, SWAY, FLAME, GRAVE, GLYPHS, BUBBLES, PULSE, CAGE, ASH, TOTEM, PORTAL, TWINKLE, STEAM, HEARTH, SNOW, TRAIN, CLOCK, HOP, HEART, RAINBOW, SWAP, SPARK, SHISHI, DOLL }
 
@@ -375,7 +375,7 @@ enum RelicType {
 
     Material baseMaterial() {
         return switch (base) {
-            case SOLID -> Material.BARRIER;
+            case SOLID, SOLID_LIGHT -> Material.BARRIER;
             case LIGHT -> Material.LIGHT;
             case NONE -> Material.AIR;
         };

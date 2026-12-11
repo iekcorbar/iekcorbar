@@ -106,6 +106,8 @@ final class Animals implements Listener {
     private final Set<String> keepRegions = new HashSet<>();
     private boolean warnedModels, warnedRegions;
     private final float deerVolume;
+    /** Last time each species' ambient (and the deer snort) played - avoids two animals calling at once. */
+    private final Map<String, Long> soundAt = new HashMap<>();
     private final Brain brain;
 
     Animals(WildlifePlugin plugin) {
@@ -481,11 +483,14 @@ final class Animals implements Listener {
             long time = w.getTime();
             boolean night = time > 13000 && time < 23000;
             Player near = nearestPlayer(e, 16);
-            if (a.species.ambient != null && near != null && r.nextInt(60) == 0) {
+            String ambientKey = a.species.id() + ".ambient";
+            if (a.species.ambient != null && near != null && r.nextInt(60) == 0
+                    && plugin.tick >= soundAt.getOrDefault(ambientKey, 0L)) {
                 float vol = a.species.habitat == Species.Habitat.AIR ? 0.3f : 0.7f;
                 if (a.species == Species.DEER) vol = deerVolume;
                 w.playSound(e.getLocation(), a.species.ambient, org.bukkit.SoundCategory.NEUTRAL, vol,
                         a.species.pitch * (0.92f + r.nextFloat() * 0.16f));
+                soundAt.put(ambientKey, plugin.tick + 100); // one ambient per species per 5 seconds
             }
             if (near != null && Brain.tame(a) && tick >= a.panicUntil) {
                 for (Entity n : e.getNearbyEntities(7, 3, 7)) {
@@ -502,8 +507,11 @@ final class Animals implements Listener {
             if (radius > 0 && tick >= a.busyUntil) {
                 Player threat = nearestPlayer(e, radius);
                 if (threat != null && (!threat.isSneaking() || threat.isSprinting())) {
-                    if (a.species == Species.DEER && r.nextInt(3) == 0)
+                    if (a.species == Species.DEER && r.nextInt(3) == 0
+                            && plugin.tick >= soundAt.getOrDefault("deer.snort", 0L)) {
                         w.playSound(e.getLocation(), "wildlife:deer.snort", deerVolume, 1f);
+                        soundAt.put("deer.snort", plugin.tick + 40); // no two deer snorting together
+                    }
                     flee(e, threat, 2.2 + a.species.shy() * 0.25);
                     for (org.bukkit.entity.Player pl : w.getNearbyPlayers(e.getLocation(), 16)) plugin.adv().grant(pl, "first_flee");
                     a.fleeUntil = tick + 40; // any running spyglass observation breaks for 2 s
