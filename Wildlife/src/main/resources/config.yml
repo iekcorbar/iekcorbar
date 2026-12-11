@@ -21,6 +21,10 @@ spawning:
   # headroom 14-30 blocks away, at most groupMax within 48 blocks - finding one is a real event
   cave-chance: 0.06
 
+# Volume of the deer's ambient call and its snort when it bolts (0 = silent). Owner 11-12: too loud.
+sounds:
+  deer-volume: 0.3
+
 # biome soundscapes around players who are outdoors (birds, crickets, frogs, gulls, cicadas, wind);
 # played in the Ambient/Environment volume category, so players can turn them down themselves
 ambience:

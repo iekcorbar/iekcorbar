@@ -32,6 +32,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityBreedEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityDropItemEvent;
 import org.bukkit.event.entity.EntityEnterBlockEvent;
@@ -104,11 +105,13 @@ final class Animals implements Listener {
     /** WorldGuard regions where wildlife stays: no chunk-unload despawn (cristmastown). */
     private final Set<String> keepRegions = new HashSet<>();
     private boolean warnedModels, warnedRegions;
+    private final float deerVolume;
     private final Brain brain;
 
     Animals(WildlifePlugin plugin) {
         this.plugin = plugin;
         keepRegions.addAll(plugin.getConfig().getStringList("spawning.keep-in-regions"));
+        deerVolume = (float) Math.max(0.0, Math.min(1.0, plugin.getConfig().getDouble("sounds.deer-volume", 0.3)));
         speciesKey = new NamespacedKey(plugin, "species");
         keptKey = new NamespacedKey(plugin, "kept");
         rareKey = new NamespacedKey(plugin, "rare");
@@ -478,9 +481,12 @@ final class Animals implements Listener {
             long time = w.getTime();
             boolean night = time > 13000 && time < 23000;
             Player near = nearestPlayer(e, 16);
-            if (a.species.ambient != null && near != null && r.nextInt(60) == 0)
-                w.playSound(e.getLocation(), a.species.ambient, org.bukkit.SoundCategory.NEUTRAL, a.species.habitat == Species.Habitat.AIR ? 0.3f : 0.7f,
+            if (a.species.ambient != null && near != null && r.nextInt(60) == 0) {
+                float vol = a.species.habitat == Species.Habitat.AIR ? 0.3f : 0.7f;
+                if (a.species == Species.DEER) vol = deerVolume;
+                w.playSound(e.getLocation(), a.species.ambient, org.bukkit.SoundCategory.NEUTRAL, vol,
                         a.species.pitch * (0.92f + r.nextFloat() * 0.16f));
+            }
             if (near != null && Brain.tame(a) && tick >= a.panicUntil) {
                 for (Entity n : e.getNearbyEntities(7, 3, 7)) {
                     if (n instanceof org.bukkit.entity.Monster) {
@@ -496,7 +502,8 @@ final class Animals implements Listener {
             if (radius > 0 && tick >= a.busyUntil) {
                 Player threat = nearestPlayer(e, radius);
                 if (threat != null && (!threat.isSneaking() || threat.isSprinting())) {
-                    if (a.species == Species.DEER) w.playSound(e.getLocation(), "wildlife:deer.snort", 0.8f, 1f);
+                    if (a.species == Species.DEER && r.nextInt(3) == 0)
+                        w.playSound(e.getLocation(), "wildlife:deer.snort", deerVolume, 1f);
                     flee(e, threat, 2.2 + a.species.shy() * 0.25);
                     for (org.bukkit.entity.Player pl : w.getNearbyPlayers(e.getLocation(), 16)) plugin.adv().grant(pl, "first_flee");
                     a.fleeUntil = tick + 40; // any running spyglass observation breaks for 2 s
@@ -1278,6 +1285,23 @@ final class Animals implements Listener {
     public void onHarm(EntityDamageByEntityEvent e) {
         Animal a = get(e.getDamager());
         if (a != null && !Brain.dangerous(a)) e.setCancelled(true);
+    }
+
+    /**
+     * Decoration animals in a keep region must not vanish to vanilla environmental
+     * damage: cristmastown's snow freezes reindeer and tight gaps suffocate horses.
+     * A suffocating animal is lifted out of the block it is stuck in.
+     */
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
+    public void onKeepEnvironment(EntityDamageEvent e) {
+        DamageCause cause = e.getCause();
+        if (cause != DamageCause.SUFFOCATION && cause != DamageCause.FREEZE && cause != DamageCause.DROWNING) return;
+        Animal a = get(e.getEntity());
+        if (a == null || !inKeepRegion(e.getEntity().getLocation())) return;
+        e.setCancelled(true);
+        if (cause == DamageCause.SUFFOCATION) {
+            e.getEntity().teleport(clearSpot(e.getEntity().getLocation(), a.species));
+        }
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
