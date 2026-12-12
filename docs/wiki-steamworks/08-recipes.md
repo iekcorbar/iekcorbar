@@ -5,7 +5,7 @@ category: Steamworks
 parent: steamworks
 ---
 ## Crafting recipes
-Rows are the crafting grid from top to bottom; "-" is an empty slot. Steamworks parts and materials (shaft, cogwheel, plates...) must be the real Steamworks item, not plain paper. The complete, honest recipe browser is **/zukan**; the vanilla recipe book shows a Steamworks recipe once you have crafted it for real (it used to reveal them early with blank-paper icons - since November it behaves the vanilla way again).
+Rows are the crafting grid from top to bottom; "-" is an empty slot. Steamworks parts and materials (shaft, cogwheel, plates...) must be the real Steamworks item, not plain paper. All recipes also show up in your recipe book.
 This page is generated from the plugin's own recipe table - run `node scripts/build-recipes-data.js && python -I scripts/build-wiki-recipes-md.py` after recipe changes.
 
 ### Materials
@@ -38,7 +38,7 @@ This page is generated from the plugin's own recipe table - run `node scripts/bu
 | Clutch | andesite casing / shaft / redstone | 1 |
 | Sprocket | andesite casing iron nugget / iron nugget iron nugget | 1 |
 | Gearshift | andesite casing / cogwheel / redstone | 1 |
-| Whistle | golden plate / copper ingot | 1 |
+| Whistle | copper ingot iron nugget coal | 1 |
 
 ### Machines
 | Item | Grid | Makes |
@@ -95,6 +95,20 @@ This page is generated from the plugin's own recipe table - run `node scripts/bu
 | Wrench | - iron ingot iron ingot / stick iron ingot / stick | 1 |
 | Dowsing Rod | - copper ingot / - stick / stick | 1 |
 | Canister | - tin ingot / tin ingot - tin ingot / tin ingot tin ingot tin ingot | 2 |
+
+### Other
+| Item | Grid | Makes |
+|---|---|---|
+| Deployer | iron plate / cogwheel / pipe | 1 |
+| Harvester | iron plate / cogwheel / iron plate | 1 |
+| Item Filter | iron plate / pipe | 1 |
+| Plateau Wagon | iron plate - iron plate / any planks iron plate any planks / - minecart | 1 |
+| Plough | iron plate / cogwheel | 1 |
+| Reed Rope | reed fibre reed fibre | 1 |
+| Reed Thatch | reed reed / reed reed | 1 |
+| Roller | iron plate / iron plate / iron plate | 1 |
+| Sieve | iron plate / cogwheel | 1 |
+| Tank Wagon | any planks - any planks / any planks tank any planks / - minecart | 1 |
 
 ### Smelting
 | Input | Furnace / Blast Furnace |

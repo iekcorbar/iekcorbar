@@ -58,17 +58,20 @@ final class Ores implements Listener {
     private static final Set<Material> STONE_HOSTS = EnumSet.of(Material.STONE, Material.ANDESITE, Material.DIORITE, Material.GRANITE);
     private static final Set<Material> DEEP_HOSTS = EnumSet.of(Material.DEEPSLATE, Material.TUFF);
 
-    record Vein(OreType stone, OreType deep, World.Environment env, int minY, int maxY, int perChunk, int size) {}
+    record Vein(String key, OreType stone, OreType deep, World.Environment env, int minY, int maxY, int perChunk, int size) {}
 
     private final SteamworksPlugin plugin;
-    private final NamespacedKey oreKey, genKey, speedKey;
+    private final NamespacedKey oreKey, genKey, oldGenKey, speedKey;
     private final List<Vein> veins = new ArrayList<>();
     private boolean existingChunks;
 
     Ores(SteamworksPlugin plugin) {
         this.plugin = plugin;
         oreKey = new NamespacedKey(plugin, "ore");
-        genKey = new NamespacedKey(plugin, "ores_v1");
+        // New marker: chunks generated before magnetite already have their other
+        // veins, so only magnetite is added to them (see onChunk/generate).
+        genKey = new NamespacedKey(plugin, "ores_v2");
+        oldGenKey = new NamespacedKey(plugin, "ores_v1");
         speedKey = new NamespacedKey(plugin, "ore_mining");
     }
 
@@ -79,13 +82,15 @@ final class Ores implements Listener {
         veins.add(vein(c, "tin", OreType.TIN_ORE, OreType.DEEPSLATE_TIN_ORE, World.Environment.NORMAL, -24, 96, 6, 6));
         veins.add(vein(c, "sulfur", OreType.SULFUR_ORE, OreType.DEEPSLATE_SULFUR_ORE, World.Environment.NORMAL, -64, 0, 3, 6));
         veins.add(vein(c, "nether-sulfur", OreType.NETHER_SULFUR_ORE, OreType.NETHER_SULFUR_ORE, World.Environment.NETHER, 10, 118, 7, 7));
+        veins.add(vein(c, "magnetite", OreType.MAGNETITE_ORE, OreType.DEEPSLATE_MAGNETITE_ORE, World.Environment.NORMAL, -32, 48, 4, 5));
+        if (c != null && !c.getBoolean("enabled", true)) veins.clear();
         veins.removeIf(v -> v.perChunk() <= 0);
     }
 
     private static Vein vein(ConfigurationSection c, String key, OreType stone, OreType deep, World.Environment env, int minY, int maxY, int per, int size) {
         ConfigurationSection s = c == null ? null : c.getConfigurationSection(key);
-        if (s == null) return new Vein(stone, deep, env, minY, maxY, per, size);
-        return new Vein(stone, deep, env, s.getInt("min-y", minY), s.getInt("max-y", maxY), s.getInt("veins-per-chunk", per), s.getInt("vein-size", size));
+        if (s == null) return new Vein(key, stone, deep, env, minY, maxY, per, size);
+        return new Vein(key, stone, deep, env, s.getInt("min-y", minY), s.getInt("max-y", maxY), s.getInt("veins-per-chunk", per), s.getInt("vein-size", size));
     }
 
     // ------------------------------------------------------------ block states
@@ -94,7 +99,7 @@ final class Ores implements Listener {
         NoteBlock nb = (NoteBlock) Material.NOTE_BLOCK.createBlockData();
         nb.setInstrument(Instrument.CUSTOM_HEAD);
         nb.setNote(new Note(t.noteId));
-        nb.setPowered(true);
+        nb.setPowered(t.powered);
         return nb;
     }
 
@@ -104,8 +109,8 @@ final class Ores implements Listener {
     }
 
     static OreType of(BlockData d) {
-        if (!(d instanceof NoteBlock nb) || !nb.isPowered() || nb.getInstrument() != Instrument.CUSTOM_HEAD) return null;
-        return OreType.byNote(nb.getNote().getId());
+        if (!(d instanceof NoteBlock nb) || nb.getInstrument() != Instrument.CUSTOM_HEAD) return null;
+        return OreType.byNote(nb.getNote().getId(), nb.isPowered());
     }
 
     // ------------------------------------------------------------ items
@@ -303,14 +308,18 @@ final class Ores implements Listener {
         if (!existingChunks && !e.isNewChunk()) return;
         Chunk c = e.getChunk();
         if (c.getPersistentDataContainer().has(genKey, PersistentDataType.BYTE)) return;
-        generate(c);
+        // Chunks that only carry ores_v1 already have their zinc/tin/sulfur: add
+        // just magnetite, never regenerate the older veins on top of themselves.
+        boolean olderChunk = c.getPersistentDataContainer().has(oldGenKey, PersistentDataType.BYTE);
+        generate(c, olderChunk);
         c.getPersistentDataContainer().set(genKey, PersistentDataType.BYTE, (byte) 1);
     }
 
-    private void generate(Chunk c) {
+    private void generate(Chunk c, boolean onlyMagnetite) {
         World w = c.getWorld();
         ThreadLocalRandom r = ThreadLocalRandom.current();
         for (Vein v : veins) {
+            if (onlyMagnetite && !v.key().equals("magnetite")) continue;
             if (w.getEnvironment() != v.env()) continue;
             int minY = Math.max(v.minY(), w.getMinHeight()), maxY = Math.min(v.maxY(), w.getMaxHeight() - 1);
             if (maxY <= minY) continue;

@@ -32,6 +32,9 @@ millstone:
   - input: SUGAR_CANE
     time: 60
     output: [SUGAR 2]
+  - input: sw:reed
+    time: 60
+    output: [sw:reed_fibre 2]
   - input: tag:wool
     time: 100
     output: [STRING 3, STRING 1 50%]
@@ -152,6 +155,8 @@ fan_haunting:
 # time:   mixing work, like the millstone (200 = 10 s at 12 RPM)
 mixer:
   - {inputs: [COPPER_INGOT 1, sw:zinc_ingot 1], heat: true, time: 100, output: [sw:brass_ingot 1]}   # Create's mixing ratio 1:1
+  - {inputs: [sw:magnetite_ingot 1, COPPER_INGOT 1, REDSTONE 1], heat: true, time: 160, output: [sw:magnet_core 1]}
+  - {inputs: [sw:reed_fibre 2], water: 1, time: 100, output: [sw:reed_paper 3]}
   - {inputs: [sw:sulfur 2, CHARCOAL 1], time: 120, output: [GUNPOWDER 2]}
   - {inputs: [sw:sulfur 2, COAL 1], time: 120, output: [GUNPOWDER 2]}
   # chemical waste canister -> neutralized (empty canister back + a little sulfur)

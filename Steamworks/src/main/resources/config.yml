@@ -44,3 +44,36 @@ flywheel:
   # Charge gained per second while wound, and spent per second while feeding the line.
   charge-per-second: 12
   drain-per-second: 6
+
+# Grand Steam Boiler (multiblock): 16 casings + core + an ordinary Steam Engine on top.
+parts:
+  grand-boiler:
+    # The engine above burns like a small one but turns this many times faster; torque scales with RPM.
+    rpm-multiplier: 3
+    # Coal, charcoal and fuel canisters last this much longer inside the big firebox.
+    fuel-ticks-multiplier: 4
+    max-burn-ticks: 768000
+  turntable:
+    # Torque per RPM the turning deck draws from the network.
+    impact: 4
+
+# Magnetism / reeds (0.3.48). Set enabled: false for a quick rollback: existing
+# blocks stay breakable, but no new veins/patches are generated.
+ores:
+  enabled: true
+  generate-in-existing-chunks: true
+  magnetite:
+    min-y: -32
+    max-y: 48
+    veins-per-chunk: 4
+    vein-size: 5
+magnetism:
+  enabled: true
+reeds:
+  enabled: false
+  patches-per-chunk: 2
+  stems-per-patch: 18
+  max-stage: 3
+  grow-seconds: 20
+  water-range: 2
+  grow-enabled: true

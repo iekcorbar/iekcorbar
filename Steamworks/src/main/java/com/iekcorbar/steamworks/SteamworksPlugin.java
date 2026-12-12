@@ -34,6 +34,7 @@ public final class SteamworksPlugin extends JavaPlugin implements KineticsHost {
     private Mixers mixers;
     private Trains trains;
     private Ores ores;
+    private Reeds reeds;
     private Decor decor;
     private DecorShapes shapes;
     private Oil oil;
@@ -84,6 +85,9 @@ public final class SteamworksPlugin extends JavaPlugin implements KineticsHost {
         ores = new Ores(this);
         ores.load(getConfig().getConfigurationSection("ores"));
         getServer().getPluginManager().registerEvents(ores, this);
+        reeds = new Reeds(this);
+        reeds.load(getConfig().getConfigurationSection("reeds"));
+        getServer().getPluginManager().registerEvents(reeds, this);
         decor = new Decor(this);
         decor.registerRecipes();
         getServer().getPluginManager().registerEvents(decor, this);
@@ -99,6 +103,12 @@ public final class SteamworksPlugin extends JavaPlugin implements KineticsHost {
         plants = new PowerPlants(this);
         crushers = new Crushers(this);
         crushers.load(new File(getDataFolder(), "machines.yml"));
+        // Multiblock: the Grand Steam Boiler (16 casings + core + a normal steam engine)
+        customParts.register(new GrandBoilerCore(this));
+        customParts.register(new BoilerCasing(this));
+        Turntable turntable = new Turntable(this);
+        customParts.register(turntable);
+        getServer().getPluginManager().registerEvents(turntable, this);
         // Steamworks Power add-on (integrated)
         try {
             com.iekcorbar.power.WaterTurbine turbine = new com.iekcorbar.power.WaterTurbine(this);
@@ -203,6 +213,7 @@ getServer().getServicesManager().register(java.util.function.Function.class, (ja
             }
             if (kinetics.tick % 20 == 0) {
                 deployers.tick(kinetics.tick);
+                reeds.tick(kinetics.tick);
             }
             if (kinetics.tick % 30 == 0) machineSounds();
             kinetics.tickCustoms(kinetics.tick);
@@ -327,6 +338,10 @@ getServer().getServicesManager().register(java.util.function.Function.class, (ja
         mixers.load(new File(getDataFolder(), "machines.yml"));
         crushers.load(new File(getDataFolder(), "machines.yml"));
         ores.load(getConfig().getConfigurationSection("ores"));
+        reeds.load(getConfig().getConfigurationSection("reeds"));
+        for (org.bukkit.World w : getServer().getWorlds()) {
+            for (org.bukkit.Chunk c : w.getLoadedChunks()) reeds.reloadChunk(c);
+        }
         for (KNode n : kinetics.all()) {
             if (n.type == PartType.WATER_WHEEL) n.generated = kinetics.waterSpeed(n);
             if (n.type == PartType.HAND_CRANK && n.crankTicks > 0) n.generated = settings.crankRpm * n.crankDir;

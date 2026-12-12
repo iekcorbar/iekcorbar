@@ -36,7 +36,15 @@ public enum MaterialType {
     COPPER_DUST("Copper Dust", "Crushed from raw copper by the crushing wheels.", "Smelt one into one copper ingot."),
     GOLD_DUST("Gold Dust", "Crushed from raw gold by the crushing wheels.", "Smelt one into one gold ingot."),
     ZINC_DUST("Zinc Dust", "Crushed from raw zinc by the crushing wheels.", "Smelt one into one zinc ingot."),
-    TIN_DUST("Tin Dust", "Crushed from raw tin by the crushing wheels.", "Smelt one into one tin ingot.");
+    TIN_DUST("Tin Dust", "Crushed from raw tin by the crushing wheels.", "Smelt one into one tin ingot."),
+    RAW_MAGNETITE("Raw Magnetite", "Smelt or blast it into a magnetite ingot."),
+    MAGNETITE_INGOT("Magnetite Ingot", "The magnetic cousin of an iron ingot."),
+    MAGNET_CORE("Magnet Core", "The heart of every magnetic machine."),
+    REED("Reed", "Cut from reed fields growing near water."),
+    REED_FIBRE("Reed Fibre", "Ground from reeds in a millstone."),
+    REED_PAPER("Reed Paper", "Sturdy paper made from reed fibre and water."),
+    REED_ROPE("Reed Rope", "Twisted from two strands of reed fibre."),
+    REED_THATCH("Reed Thatch", "A roof tile woven from four reeds.");
 
     public final String displayName;
     public final String[] lore;

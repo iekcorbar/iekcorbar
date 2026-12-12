@@ -219,12 +219,14 @@ ZINC = ((66, 88, 112), (122, 156, 182), (184, 214, 232), (238, 250, 255))
 TIN = ((112, 108, 98), (192, 188, 172), (234, 230, 214), (255, 255, 250))
 SULFUR = ((150, 118, 18), (226, 196, 46), (252, 236, 98), (255, 252, 196))
 NETHER_SULFUR = ((166, 124, 16), (238, 204, 52), (255, 238, 104), (255, 252, 190))
+MAGNETITE = ((44, 52, 68), (92, 104, 128), (156, 176, 200), (226, 240, 255))
 
 MINERALS = {
     "zinc": dict(tones=ZINC, chunks=4, size=(8, 12), crystal=False, metal=True, f0=0, glow=0),
     "tin": dict(tones=TIN, chunks=4, size=(8, 12), crystal=False, metal=True, f0=0, glow=0),
     "sulfur": dict(tones=SULFUR, chunks=4, size=(7, 11), crystal=True, metal=False, f0=40, glow=48),
     "nether_sulfur": dict(tones=NETHER_SULFUR, chunks=5, size=(6, 9), crystal=True, metal=False, f0=40, glow=96),
+    "magnetite": dict(tones=MAGNETITE, chunks=5, size=(9, 14), crystal=False, metal=True, f0=0, glow=0),
 }
 
 

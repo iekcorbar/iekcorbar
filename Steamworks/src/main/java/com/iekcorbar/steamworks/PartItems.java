@@ -15,6 +15,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import com.iekcorbar.steamworks.trains.CarType;
+import com.iekcorbar.steamworks.api.CustomPart;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -334,9 +335,31 @@ final class PartItems {
         addRecipe("dowsing_rod", createMaterial(MaterialType.DOWSING_ROD, 1), new Object[]{1, new String[]{"  C", " S ", "S  "}, 'C', Material.COPPER_INGOT, 'S', Material.STICK});
         addRecipe("wrench", createMaterial(MaterialType.WRENCH, 1), new Object[]{1, new String[]{" II", "SI ", "S  "}, 'I', Material.IRON_INGOT, 'S', Material.STICK});
 
+        // Grand Steam Boiler: cheap repeatable casings, one core. The engine on top is the ordinary
+        // Steam Engine, so the multiblock adds structure, not a second power vocabulary.
+        CustomPart core = plugin.customParts().byId(GrandBoilerCore.ID);
+        CustomPart casing = plugin.customParts().byId(Structures.CASING_ID);
+        if (core != null && casing != null) {
+            addRecipe("grand_boiler_core", plugin.customParts().item(core, 1),
+                    new Object[]{1, new String[]{"CTC", "CFC", "CCC"}, 'C', MaterialType.COPPER_PLATE,
+                            'T', PartType.TANK, 'F', Material.BLAST_FURNACE});
+            addRecipe("boiler_casing", plugin.customParts().item(casing, 8),
+                    new Object[]{8, new String[]{"CCC", "C C", "CCC"}, 'C', MaterialType.COPPER_PLATE});
+        }
+        CustomPart turntable = plugin.customParts().byId(Turntable.ID);
+        if (turntable != null) {
+            addRecipe("karakuri_turntable", plugin.customParts().item(turntable, 1),
+                    new Object[]{1, new String[]{"C", "G", "C"}, 'C', MaterialType.COPPER_PLATE, 'G', PartType.COGWHEEL});
+        }
+
         // raw ore -> ingot in furnaces and blast furnaces (exact match on our raw item)
         smelt("zinc_ingot", MaterialType.RAW_ZINC, MaterialType.ZINC_INGOT);
         smelt("tin_ingot", MaterialType.RAW_TIN, MaterialType.TIN_INGOT);
+        smelt("magnetite_ingot", MaterialType.RAW_MAGNETITE, MaterialType.MAGNETITE_INGOT);
+        addRecipe("reed_rope", createMaterial(MaterialType.REED_ROPE, 1),
+                new Object[]{1, new String[]{"FF"}, 'F', MaterialType.REED_FIBRE});
+        addRecipe("reed_thatch", createMaterial(MaterialType.REED_THATCH, 1),
+                new Object[]{1, new String[]{"RR", "RR"}, 'R', MaterialType.REED});
         // crushed dust smelts like ore: one dust, one ingot (two raw crushed -> two ingots, Create's doubling)
         smelt("iron_from_dust", MaterialType.IRON_DUST, Material.IRON_INGOT);
         smelt("copper_from_dust", MaterialType.COPPER_DUST, Material.COPPER_INGOT);
@@ -400,6 +423,7 @@ final class PartItems {
         if (ing instanceof PartType t) return create(t, 1);
         if (ing instanceof MaterialType t) return createMaterial(t, 1);
         if (ing instanceof CarType t) return createCar(t, 1);
+        if (ing instanceof CustomPart p) return plugin.customParts().item(p, 1);
         throw new IllegalArgumentException("unknown recipe ingredient " + ing);
     }
 

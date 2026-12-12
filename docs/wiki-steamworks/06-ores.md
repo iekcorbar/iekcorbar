@@ -12,6 +12,7 @@ parent: steamworks
 | Tin Ore / Deepslate Tin Ore | Y -24 to 96 | Raw Tin | stone or better |
 | Sulfur Ore / Deepslate Sulfur Ore | deep, Y -64 to 0 | 2-4 Sulfur | iron or better |
 | Nether Sulfur Ore | the Nether | 2-5 Sulfur | stone or better |
+| Magnetite Ore / Deepslate Magnetite Ore | Y -32 to 48 | 2-4 Raw Magnetite | iron or better |
 
 * They mine like real ores: a better pickaxe and Efficiency are faster, the wrong tool is very slow and drops nothing.
 * **Fortune** gives more, **Silk Touch** gives the ore block itself (you can place it again).
@@ -30,3 +31,5 @@ parent: steamworks
 | Tin Ingot | smelting Raw Tin | canisters |
 | Iron / Copper / Gold / Zinc / Tin Dust | Crushing Wheels, from raw ore | smelt one dust → one ingot (doubling) |
 | Sulfur | sulfur ore | gunpowder (mixer) |
+| Raw Magnetite / Magnetite Ingot | magnetite ore / smelting Raw Magnetite | Magnet Core (mixer) |
+| Reed / Reed Fibre / Reed Paper / Reed Rope / Reed Thatch | reed fields / millstone / mixer / crafting | paper, rope, thatch |

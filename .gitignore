@@ -29,6 +29,7 @@ private-uploads/
 .env.*
 # ..behoud voorbeeldbestanden die bij een project horen:
 !StaffHub/.env.example
+!discord-bot/.env.example
 *.pem
 *.key
 id_rsa*

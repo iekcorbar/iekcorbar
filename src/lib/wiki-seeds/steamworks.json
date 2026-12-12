@@ -20,7 +20,7 @@
    "title": "Steamworks Power",
    "category": "Steamworks",
    "parent": null,
-   "content": "## Power sources\n\n\n* [Hand Crank](/wiki?page=steamworks-power-hand-crank)\n* [Water Wheel](/wiki?page=steamworks-power-water-wheel)\n* [Windmill](/wiki?page=steamworks-power-windmill)\n* [Steam Boiler and Steam Engine](/wiki?page=steamworks-power-steam-boiler-and-steam)\n\n## Carrying rotation\n\n\n* [Shaft](/wiki?page=steamworks-power-shaft)\n* [Steam Wrench](/wiki?page=steamworks-power-steam-wrench)\n* [Cogwheel and Large Cogwheel](/wiki?page=steamworks-power-cogwheel-and-large)\n* [Gearbox](/wiki?page=steamworks-power-gearbox)\n* [Clutch](/wiki?page=steamworks-power-clutch)\n* [Gearshift](/wiki?page=steamworks-power-gearshift)\n* [Chain Sprocket (chain drive)](/wiki?page=steamworks-power-chain-sprocket-chain-drive)\n\n## Gauges\n* **Speed Gauge** - a shaft with a dial that shows how fast it turns.\n* **Stress Gauge** - shows how much of the network's capacity is used. Needle at the end = about to jam.\n\nRight-click any part with an empty hand for the exact numbers.\n"
+   "content": "## Power sources\n\n\n* [Hand Crank](/wiki?page=steamworks-power-hand-crank)\n* [Water Wheel](/wiki?page=steamworks-power-water-wheel)\n* [Windmill](/wiki?page=steamworks-power-windmill)\n* [Steam Boiler and Steam Engine](/wiki?page=steamworks-power-steam-boiler-and-steam)\n* [Grand Steam Boiler (multiblock)](/wiki?page=steamworks-power-grand-steam-boiler)\n* [Karakuri Turntable (prototype contraption)](/wiki?page=steamworks-power-karakuri-turntable)\n\n## Carrying rotation\n\n\n* [Shaft](/wiki?page=steamworks-power-shaft)\n* [Steam Wrench](/wiki?page=steamworks-power-steam-wrench)\n* [Cogwheel and Large Cogwheel](/wiki?page=steamworks-power-cogwheel-and-large)\n* [Gearbox](/wiki?page=steamworks-power-gearbox)\n* [Clutch](/wiki?page=steamworks-power-clutch)\n* [Gearshift](/wiki?page=steamworks-power-gearshift)\n* [Chain Sprocket (chain drive)](/wiki?page=steamworks-power-chain-sprocket-chain-drive)\n\n## Gauges\n* **Speed Gauge** - a shaft with a dial that shows how fast it turns.\n* **Stress Gauge** - shows how much of the network's capacity is used. Needle at the end = about to jam.\n\nRight-click any part with an empty hand for the exact numbers.\n"
   },
   {
    "slug": "steamworks-power-hand-crank",
@@ -49,6 +49,20 @@
    "category": "Steamworks",
    "parent": "steamworks-power",
    "content": "The strongest power source.\n* **Steam Boiler** - needs a **water source block** right next to it and fuel: right-click with coal, charcoal, a coal block, blaze rod, dried kelp block, lava bucket or a fuel canister (sneak = whole stack), a hopper pointing into its side, or **fuel from tanks through pipes** (from your refinery).\n* **Steam Engine** - put it **on top** of the boiler; a shaft goes through its side. While the boiler burns and has water it runs at **24 RPM with 1536 Tq**.\n* The boiler only burns fuel while an engine sits on it. Coal lasts 80 seconds; 1000 mB of fuel lasts 5 minutes.\n\nBack to [Steamworks Power](/wiki?page=steamworks-power)\n"
+  },
+  {
+   "slug": "steamworks-power-grand-steam-boiler",
+   "title": "Grand Steam Boiler (multiblock)",
+   "category": "Steamworks",
+   "parent": "steamworks-power",
+   "content": "The big brother of the boiler: **16 Boiler Casings** in two 3x3 rings around a **Grand Boiler Core** (the bottom middle), with an ordinary **Steam Engine** in the top middle. Right-click any of the 18 blocks with an empty hand to see \"16/16 casings | water ok | burning … | RPM\".\n* Craft casings (8 copper plates each) and one core (copper plates + tank + blast furnace). Put the core down, ring it with eight casings on the ground and eight above, then put the engine in the top middle.\n* A water source beside any casing and fuel in the core (coal, charcoal, fuel canister - sneak for a stack), a hopper pointing into a lower casing, or fuel from tanks through pipes. Fuel lasts 4x longer than in the small boiler.\n* While all 16 casings, water, fire and the engine are present, the engine runs at **72 RPM with 4608 Tq** (3x the small one). Take one casing away and it stops until you put it back; nothing is lost. Sneak-wrench the core to dismantle the structure.\n\nBack to [Steamworks Power](/wiki?page=steamworks-power)\n"
+  },
+  {
+   "slug": "steamworks-power-karakuri-turntable",
+   "title": "Karakuri Turntable (prototype contraption)",
+   "category": "Steamworks",
+   "parent": "steamworks-power",
+   "content": "A 3x3 deck that turns with the shaft below it. Put it where a shaft can reach it, right-click the **deck** to take one of four seats, and sneak to get off. At 16 RPM it turns once every 3.75 seconds. It carries **passengers only** - it cannot carry real blocks (Paper has no moving block entities), and the deck itself has no collision, so always use the seats. It draws 4 Tq per RPM and needs no extra fuel of its own.\n\nBack to [Steamworks Power](/wiki?page=steamworks-power)\n"
   },
   {
    "slug": "steamworks-power-shaft",
@@ -265,14 +279,14 @@
    "title": "Custom ores",
    "category": "Steamworks",
    "parent": "steamworks-ores",
-   "content": "| Ore | Where | Drops | Pickaxe |\n|---|---|---|---|\n| Zinc Ore / Deepslate Zinc Ore | Y -48 to 72, common | Raw Zinc | stone or better |\n| Tin Ore / Deepslate Tin Ore | Y -24 to 96 | Raw Tin | stone or better |\n| Sulfur Ore / Deepslate Sulfur Ore | deep, Y -64 to 0 | 2-4 Sulfur | iron or better |\n| Nether Sulfur Ore | the Nether | 2-5 Sulfur | stone or better |\n\n* They mine like real ores: a better pickaxe and Efficiency are faster, the wrong tool is very slow and drops nothing.\n* **Fortune** gives more, **Silk Touch** gives the ore block itself (you can place it again).\n* Veins also appear in areas that already existed, the first time a chunk loads after the update.\n* Smelt **Raw Zinc** and **Raw Tin** in a furnace or blast furnace.\n* Or crush any raw ore on the **Crushing Wheels** first: one raw becomes two **dust**, and every dust smelts to one ingot. That is where the real money is.\n\nBack to [Steamworks Ores](/wiki?page=steamworks-ores)\n"
+   "content": "| Ore | Where | Drops | Pickaxe |\n|---|---|---|---|\n| Zinc Ore / Deepslate Zinc Ore | Y -48 to 72, common | Raw Zinc | stone or better |\n| Tin Ore / Deepslate Tin Ore | Y -24 to 96 | Raw Tin | stone or better |\n| Sulfur Ore / Deepslate Sulfur Ore | deep, Y -64 to 0 | 2-4 Sulfur | iron or better |\n| Nether Sulfur Ore | the Nether | 2-5 Sulfur | stone or better |\n| Magnetite Ore / Deepslate Magnetite Ore | Y -32 to 48 | 2-4 Raw Magnetite | iron or better |\n\n* They mine like real ores: a better pickaxe and Efficiency are faster, the wrong tool is very slow and drops nothing.\n* **Fortune** gives more, **Silk Touch** gives the ore block itself (you can place it again).\n* Veins also appear in areas that already existed, the first time a chunk loads after the update.\n* Smelt **Raw Zinc** and **Raw Tin** in a furnace or blast furnace.\n* Or crush any raw ore on the **Crushing Wheels** first: one raw becomes two **dust**, and every dust smelts to one ingot. That is where the real money is.\n\nBack to [Steamworks Ores](/wiki?page=steamworks-ores)\n"
   },
   {
    "slug": "steamworks-ores-materials",
    "title": "Materials",
    "category": "Steamworks",
    "parent": "steamworks-ores",
-   "content": "| Material | Made by | Used for |\n|---|---|---|\n| Iron / Copper / Golden Plate | Steam Hammer | clutch, gearshift, kettle, arm, pumpjack, tank, pipes... |\n| Brass Ingot | Mixer: 3 copper + 1 zinc, heated | Brass Plate |\n| Brass Plate | Steam Hammer | locomotive, Karakuri Arm, tool heads, pumpjack, refinery |\n| Zinc Ingot | smelting Raw Zinc | brass |\n| Tin Ingot | smelting Raw Tin | canisters |\n| Iron / Copper / Gold / Zinc / Tin Dust | Crushing Wheels, from raw ore | smelt one dust → one ingot (doubling) |\n| Sulfur | sulfur ore | gunpowder (mixer) |\n\nBack to [Steamworks Ores](/wiki?page=steamworks-ores)\n"
+   "content": "| Material | Made by | Used for |\n|---|---|---|\n| Iron / Copper / Golden Plate | Steam Hammer | clutch, gearshift, kettle, arm, pumpjack, tank, pipes... |\n| Brass Ingot | Mixer: 3 copper + 1 zinc, heated | Brass Plate |\n| Brass Plate | Steam Hammer | locomotive, Karakuri Arm, tool heads, pumpjack, refinery |\n| Zinc Ingot | smelting Raw Zinc | brass |\n| Tin Ingot | smelting Raw Tin | canisters |\n| Iron / Copper / Gold / Zinc / Tin Dust | Crushing Wheels, from raw ore | smelt one dust → one ingot (doubling) |\n| Sulfur | sulfur ore | gunpowder (mixer) |\n| Raw Magnetite / Magnetite Ingot | magnetite ore / smelting Raw Magnetite | Magnet Core (mixer) |\n| Reed / Reed Fibre / Reed Paper / Reed Rope / Reed Thatch | reed fields / millstone / mixer / crafting | paper, rope, thatch |\n\nBack to [Steamworks Ores](/wiki?page=steamworks-ores)\n"
   },
   {
    "slug": "steamworks-oil",
@@ -420,6 +434,62 @@
    "category": "Steamworks",
    "parent": "steamworks-building-blocks",
    "content": "| Block | Crafting (3 + 1) | Tool |\n|---|---|---|\n| Kawara Roof Tiles | 3 deepslate tiles + 1 brick | pickaxe |\n| Granite Pavers | 3 stone + 1 granite | pickaxe |\n| Mossy Garden Stone | 3 cobblestone + 1 moss block | pickaxe |\n| Wood-Banded Plaster Wall | 3 calcite + 1 dark oak planks | pickaxe |\n| Lantern Stone | 3 stone bricks + 1 torch | pickaxe |\n| Raked Gravel Tile | 3 gravel + 1 stone | pickaxe |\n| Dark Slate | 3 deepslate + 1 flint | pickaxe |\n| White Plaster | 3 calcite + 1 white dye | pickaxe |\n\nPlates (iron, copper, brass) come from the Steam Hammer; the cogwheel is the Steamworks part.\n\nBack to [Steamworks Building Blocks](/wiki?page=steamworks-building-blocks)\n"
+  },
+  {
+   "slug": "steamworks-magnetism",
+   "title": "Steamworks Magnetism",
+   "category": "Steamworks",
+   "parent": null,
+   "content": "* [Magnetite](/wiki?page=steamworks-magnetism-magnetite)\n* [What is coming](/wiki?page=steamworks-magnetism-what-is-coming)\n* [Reeds](/wiki?page=steamworks-magnetism-reeds)\n"
+  },
+  {
+   "slug": "steamworks-magnetism-magnetite",
+   "title": "Magnetite",
+   "category": "Steamworks",
+   "parent": "steamworks-magnetism",
+   "content": "Magnetite Ore (and its deepslate variant) appears in veins between Y -32 and 48. It needs an **iron pickaxe or better**; Fortune gives more and Silk Touch gives the ore block itself. Smelt Raw Magnetite into a **Magnetite Ingot** in a furnace or blast furnace.\n\nA **Magnet Core** is mixed from one Magnetite Ingot, one Copper Ingot and one Redstone Dust in a heated kettle. It is the base of the magnetic machines.\n\nBack to [Steamworks Magnetism](/wiki?page=steamworks-magnetism)\n"
+  },
+  {
+   "slug": "steamworks-magnetism-what-is-coming",
+   "title": "What is coming",
+   "category": "Steamworks",
+   "parent": "steamworks-magnetism",
+   "content": "Magnetism is being added in stages:\n\n1. Magnetite ore, ingots and Magnet Cores (this stage).\n2. A hand magnet that picks up your own dropped items, and a magnetic separator that pulls iron and magnetite out of a chest into another.\n3. A magnetic coupler that passes rotation through a wall and an eddy-current brake for speed control.\n4. Maglev rails for faster, smoothly hovering trains.\n\nEvery part will be switchable with ordinary redstone, and comparators will be able to read their state. Nothing will take items from other players, and nothing will generate energy for free.\n\nBack to [Steamworks Magnetism](/wiki?page=steamworks-magnetism)\n"
+  },
+  {
+   "slug": "steamworks-magnetism-reeds",
+   "title": "Reeds",
+   "category": "Steamworks",
+   "parent": "steamworks-magnetism",
+   "content": "Reed fields grow naturally in swamps, rivers, beaches and mangrove swamps, on grass, dirt, mud or sand near water. Cut a reed with your hand or shears to get **Reed** items, then plant them again on damp ground. Reeds grind into **Reed Fibre** in a millstone; fibre and water make **Reed Paper** in a mixer, and fibre or reeds craft into **Reed Rope** and **Reed Thatch**.\n\nBack to [Steamworks Magnetism](/wiki?page=steamworks-magnetism)\n"
+  },
+  {
+   "slug": "steamworks-reeds",
+   "title": "Steamworks Reeds",
+   "category": "Steamworks",
+   "parent": null,
+   "content": "* [Reed fields](/wiki?page=steamworks-reeds-reed-fields)\n* [Harvesting and planting](/wiki?page=steamworks-reeds-harvesting-and-planting)\n* [Uses](/wiki?page=steamworks-reeds-uses)\n"
+  },
+  {
+   "slug": "steamworks-reeds-reed-fields",
+   "title": "Reed fields",
+   "category": "Steamworks",
+   "parent": "steamworks-reeds",
+   "content": "Reeds grow in small patches in swamps, rivers, beaches and mangrove swamps, on grass blocks, dirt, mud or sand with water nearby. A patch appears once per chunk the first time that chunk loads; existing chunks get their patches too. Growth is slow (one stage about every 20 seconds) and only happens while the chunk is loaded.\n\nBack to [Steamworks Reeds](/wiki?page=steamworks-reeds)\n"
+  },
+  {
+   "slug": "steamworks-reeds-harvesting-and-planting",
+   "title": "Harvesting and planting",
+   "category": "Steamworks",
+   "parent": "steamworks-reeds",
+   "content": "Right-click a reed with an empty hand or shears to cut it. Taller reeds drop more **Reed** items. To plant one, right-click damp ground near water while holding a Reed. Reeds need water within two blocks and air above the ground.\n\nBack to [Steamworks Reeds](/wiki?page=steamworks-reeds)\n"
+  },
+  {
+   "slug": "steamworks-reeds-uses",
+   "title": "Uses",
+   "category": "Steamworks",
+   "parent": "steamworks-reeds",
+   "content": "| Item | How | Used for |\n|---|---|---|\n| Reed Fibre | millstone: Reed | paper, rope |\n| Reed Paper | mixer: 2 Reed Fibre + water | crafting |\n| Reed Rope | crafting: 2 Reed Fibre | crafting |\n| Reed Thatch | crafting: 4 Reeds | building |\n\nBack to [Steamworks Reeds](/wiki?page=steamworks-reeds)\n"
   }
  ]
 }

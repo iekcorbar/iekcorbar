@@ -16,7 +16,11 @@ public enum OreType {
     DEEPSLATE_TIN_ORE("Deepslate Tin Ore", 3, Material.DEEPSLATE, MaterialType.RAW_TIN, 1, 1, 1, 2, 4.5),
     SULFUR_ORE("Sulfur Ore", 4, Material.STONE, MaterialType.SULFUR, 2, 4, 2, 2, 3.0),
     DEEPSLATE_SULFUR_ORE("Deepslate Sulfur Ore", 5, Material.DEEPSLATE, MaterialType.SULFUR, 2, 4, 2, 2, 4.5),
-    NETHER_SULFUR_ORE("Nether Sulfur Ore", 6, Material.NETHERRACK, MaterialType.SULFUR, 2, 5, 1, 2, 2.0);
+    NETHER_SULFUR_ORE("Nether Sulfur Ore", 6, Material.NETHERRACK, MaterialType.SULFUR, 2, 5, 1, 2, 2.0),
+    // Magnetite uses unpowered note states 14/15 (keys 39/40): powered 0-6 and
+    // decor 7-38 are already taken. Do not change these numbers (world data).
+    MAGNETITE_ORE("Magnetite Ore", 14, Material.STONE, MaterialType.RAW_MAGNETITE, 2, 4, 2, 4, 3.0, false),
+    DEEPSLATE_MAGNETITE_ORE("Deepslate Magnetite Ore", 15, Material.DEEPSLATE, MaterialType.RAW_MAGNETITE, 2, 4, 2, 4, 4.5, false);
 
     public final String displayName;
     public final int noteId;
@@ -29,8 +33,14 @@ public enum OreType {
     public final int xp;
     /** Like vanilla hardness: 3 = iron ore, 4.5 = deepslate iron ore. */
     public final double hardness;
+    /** Powered note states 0-6 are taken by the older ores; magnetite uses unpowered 14/15. */
+    public final boolean powered;
 
     OreType(String displayName, int noteId, Material host, MaterialType drop, int minDrop, int maxDrop, int tier, int xp, double hardness) {
+        this(displayName, noteId, host, drop, minDrop, maxDrop, tier, xp, hardness, true);
+    }
+
+    OreType(String displayName, int noteId, Material host, MaterialType drop, int minDrop, int maxDrop, int tier, int xp, double hardness, boolean powered) {
         this.displayName = displayName;
         this.noteId = noteId;
         this.host = host;
@@ -40,6 +50,7 @@ public enum OreType {
         this.tier = tier;
         this.xp = xp;
         this.hardness = hardness;
+        this.powered = powered;
     }
 
     public String id() {
@@ -47,7 +58,11 @@ public enum OreType {
     }
 
     public static OreType byNote(int note) {
-        for (OreType t : values()) if (t.noteId == note) return t;
+        return byNote(note, true);
+    }
+
+    public static OreType byNote(int note, boolean powered) {
+        for (OreType t : values()) if (t.noteId == note && t.powered == powered) return t;
         return null;
     }
 

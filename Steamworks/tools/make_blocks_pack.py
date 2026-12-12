@@ -18,13 +18,16 @@ import ore_textures  # noqa: E402
 
 # must match OreType.java (name, noteId, host, ore colours: base, highlight, shadow)
 ORES = [
-    ("zinc_ore", 0, "stone", (150, 176, 186), (208, 228, 232), (88, 110, 122)),
-    ("deepslate_zinc_ore", 1, "deepslate", (150, 176, 186), (208, 228, 232), (88, 110, 122)),
-    ("tin_ore", 2, "stone", (204, 202, 190), (244, 242, 232), (128, 126, 120)),
-    ("deepslate_tin_ore", 3, "deepslate", (204, 202, 190), (244, 242, 232), (128, 126, 120)),
-    ("sulfur_ore", 4, "stone", (222, 198, 58), (252, 240, 120), (158, 128, 22)),
-    ("deepslate_sulfur_ore", 5, "deepslate", (222, 198, 58), (252, 240, 120), (158, 128, 22)),
-    ("nether_sulfur_ore", 6, "netherrack", (230, 206, 70), (254, 244, 130), (170, 140, 30)),
+    ("zinc_ore", 0, "stone", (150, 176, 186), (208, 228, 232), (88, 110, 122), True),
+    ("deepslate_zinc_ore", 1, "deepslate", (150, 176, 186), (208, 228, 232), (88, 110, 122), True),
+    ("tin_ore", 2, "stone", (204, 202, 190), (244, 242, 232), (128, 126, 120), True),
+    ("deepslate_tin_ore", 3, "deepslate", (204, 202, 190), (244, 242, 232), (128, 126, 120), True),
+    ("sulfur_ore", 4, "stone", (222, 198, 58), (252, 240, 120), (158, 128, 22), True),
+    ("deepslate_sulfur_ore", 5, "deepslate", (222, 198, 58), (252, 240, 120), (158, 128, 22), True),
+    ("nether_sulfur_ore", 6, "netherrack", (230, 206, 70), (254, 244, 130), (170, 140, 30), True),
+    # magnetite uses unpowered note states 14/15 (keys 39/40) - OreType.java must match
+    ("magnetite_ore", 14, "stone", (96, 104, 120), (168, 184, 200), (48, 56, 72), False),
+    ("deepslate_magnetite_ore", 15, "deepslate", (96, 104, 120), (168, 184, 200), (48, 56, 72), False),
 ]
 VANILLA_INSTRUMENTS = ["harp", "basedrum", "snare", "hat", "bass", "flute", "bell", "guitar", "chime", "xylophone",
                        "iron_xylophone", "cow_bell", "didgeridoo", "bit", "banjo", "pling", "trumpet", "trumpet_exposed",
@@ -222,7 +225,7 @@ def main():
         "min_format": 1, "max_format": 999}})
 
     # reserved states: key 0-24 = custom_head + powered + note, key 25-49 = custom_head + unpowered + note
-    keys = {n for _, n, *_ in ORES} | {d[3] for d in decor_textures.DECOR}
+    keys = {n + (0 if p else 25) for _, n, _, _, _, _, p in ORES} | {d[3] for d in decor_textures.DECOR}
     assert len(keys) == len(ORES) + len(decor_textures.DECOR), "two blocks share a state"
     free_on = "|".join(str(n) for n in range(25) if n not in keys)
     free_off = "|".join(str(n) for n in range(25) if n + 25 not in keys)
@@ -232,8 +235,8 @@ def main():
     if free_off:
         vanilla_when.append({"instrument": "custom_head", "powered": "false", "note": free_off})
     parts = [{"when": {"OR": vanilla_when}, "apply": {"model": "minecraft:block/note_block"}}]
-    for i, (name, note, kind, base, hi, sh) in enumerate(ORES):
-        parts.append({"when": {"instrument": "custom_head", "powered": "true", "note": str(note)},
+    for i, (name, note, kind, base, hi, sh, powered) in enumerate(ORES):
+        parts.append({"when": {"instrument": "custom_head", "powered": "true" if powered else "false", "note": str(note)},
                       "apply": {"model": f"steamworks:block/{name}"}})
         mineral = name.replace("_ore", "").replace("deepslate_", "")
         albedo, normal, specular = ore_textures.ore(kind, mineral, 1000 + i)

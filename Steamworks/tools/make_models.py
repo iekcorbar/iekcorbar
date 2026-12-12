@@ -1453,6 +1453,92 @@ def roller():
     return m
 
 
+def grand_boiler_core(lit):
+    """Controller of the 3x3x2 multiblock boiler; its door glows when the fire is alive."""
+    m = Model("sw_grand_boiler_core_lit" if lit else "sw_grand_boiler_core", 0.6)
+    m.cube("hearth", (-8, -8, -8), (8, -6, 8), "darkstone")
+    m.cube("body", (-6, -6, -6), (6, 2, 6), "copper")
+    m.cube("door_frame", (-4, -5, 6.0), (4, 1, 7.2), "brass")
+    m.cube("door", (-3, -4, 7.2), (3, 0, 7.6), "gold" if lit else "dark")
+    if lit:
+        m.cube("fire", (-2, -4, 7.7), (2, -1, 7.9), "gold")
+    for x in (-5, 5):
+        for z in (-5, 5):
+            m.cube(f"rivet_{x}_{z}", (x - 0.7, -6, z - 0.7), (x + 0.7, -4.6, z + 0.7), "steel")
+    return m
+
+
+def boiler_casing():
+    """One of the sixteen identical copper/brass blocks around the core."""
+    m = Model("sw_boiler_casing", 0.6)
+    m.cube("shell", (-8, -8, -8), (8, 8, 8), "copper")
+    m.cube("band_low", (-8, -5, -8), (8, -3, 8), "brass")
+    m.cube("band_high", (-8, 4, -8), (8, 6, 8), "brass")
+    for x in (-6.5, 6.5):
+        for z in (-6.5, 6.5):
+            m.cube(f"bolt_{x}_{z}", (x - 0.9, 6.0, z - 0.9), (x + 0.9, 7.6, z + 0.9), "steel")
+    return m
+
+
+def turntable():
+    """Rotationally symmetric 3x3 deck. Display-only: players ride invisible seats, not the deck."""
+    m = Model("sw_turntable", 0.6)
+    m.cube("deck", (-22, 6.6, -22), (22, 7.6, 22), "darkwood")
+    m.cube("rim_n", (-22, 7.6, -22), (22, 8.2, -19), "copper")
+    m.cube("rim_s", (-22, 7.6, 19), (22, 8.2, 22), "copper")
+    m.cube("rim_w", (-22, 7.6, -19), (-19, 8.2, 19), "copper")
+    m.cube("rim_e", (19, 7.6, -19), (22, 8.2, 19), "copper")
+    m.cube("hub", (-4, 7.6, -4), (4, 9.2, 4), "brass")
+    import math
+    for k in range(8):
+        a = math.radians(k * 45)
+        px, pz = 15 * math.cos(a), 15 * math.sin(a)
+        m.cube(f"bolt{k}", (px - 1.3, 7.6, pz - 1.3), (px + 1.3, 8.4, pz + 1.3), "steel")
+    return m
+
+
+def magnetite_items():
+    # raw lump, ingot, and the copper-wound core used by magnetic machines
+    raw = Model("sw_raw_magnetite", 1.4)
+    raw.cube("chunk", (-5.0, -3.0, -4.0), (4.0, 2.0, 4.0), "darkstone")
+    raw.cube("streak", (1.0, 2.0, -2.0), (4.0, 4.0, 1.0), "steel")
+    ingot = Model("sw_magnetite_ingot", 1.2)
+    ingot.cube("bar", (-6.0, -2.0, -3.0), (6.0, 1.0, 3.0), "steel")
+    ingot.cube("top", (-5.0, 1.0, -2.0), (5.0, 2.0, 2.0), "darkstone")
+    core = Model("sw_magnet_core", 1.2)
+    core.cube("coil", (-6.0, -4.0, -6.0), (6.0, -2.0, 6.0), "copper")
+    core.cube("coil_top", (-6.0, 2.0, -6.0), (6.0, 4.0, 6.0), "copper")
+    core.cube("magnet", (-3.0, -3.0, -3.0), (3.0, 3.0, 3.0), "red")
+    return [raw, ingot, core]
+
+
+def reed_items():
+    # material items, plus the three visible growth stages for reed fields
+    reed = Model("sw_reed", 1.0)
+    reed.cube("stalk", (-1.0, -6.0, -1.0), (1.0, 6.0, 1.0), "verdigris")
+    reed.cube("leaf", (1.0, 0.0, -1.0), (4.0, 3.0, 1.0), "paper")
+    fibre = Model("sw_reed_fibre", 1.0)
+    for i in range(3):
+        fibre.cube(f"strand{i}", (-5.0 + i * 4.0, -2.0, -2.0), (-3.0 + i * 4.0, 2.0, 2.0), "rope")
+    paper = Model("sw_reed_paper", 1.0)
+    paper.cube("sheet", (-6.0, -1.0, -4.0), (6.0, 0.0, 4.0), "paper")
+    rope = Model("sw_reed_rope", 1.0)
+    rope.cube("coil", (-5.0, -2.0, -5.0), (5.0, 2.0, 5.0), "rope")
+    rope.cube("hole", (-2.0, -1.0, -2.0), (2.0, 1.0, 2.0), "black")
+    thatch = Model("sw_reed_thatch", 1.0)
+    thatch.cube("mat", (-7.0, -3.0, -7.0), (7.0, -1.0, 7.0), "rope")
+    thatch.cube("weave", (-5.0, -1.0, -5.0), (5.0, 0.0, 5.0), "paper")
+    stages = []
+    for stage in (1, 2, 3):
+        m = Model(f"sw_reed_stage{stage}", 1.0)
+        height = 3 + stage * 4
+        for x, z in ((-2, -2), (2, 2)):
+            m.cube(f"stalk_{x}_{z}", (x - 1, -8, z - 1), (x + 1, height, z + 1), "verdigris")
+            m.cube(f"leaf_{x}_{z}", (x + 1, height - 5, z - 1), (x + 4, height - 2, z + 1), "paper")
+        stages.append(m)
+    return [reed, fibre, paper, rope, thatch] + stages
+
+
 def build():
     parts = [shaft(), cogwheel(), large_cogwheel(), gearbox(), hand_crank(), water_wheel(),
              gauge_body("sw_speed_gauge_body", "brass"), gauge_body("sw_stress_gauge_body", "copper"),
@@ -1548,6 +1634,12 @@ def build():
     parts.append(tank_wagon())
     parts.append(plateau_wagon())   # idem: laatst toegevoegd, U()-tellers blijven staan
     parts += [item_filter(), harvester(), plough(), roller()]   # 31-10: de vier modellen die de serverlog miste
+    # 08-12: multiblock grand boiler - append only, so every existing UUID stays put
+    parts += [grand_boiler_core(False), grand_boiler_core(True), boiler_casing()]
+    parts.append(turntable())   # append-only: every existing UUID stays put
+    # 12-12: magnetite + reed items. APPEND ONLY - the U() counter is deterministic,
+    # inserting earlier would rewrite every existing .bbmodel in git.
+    parts += magnetite_items() + reed_items()
     return parts
 
 

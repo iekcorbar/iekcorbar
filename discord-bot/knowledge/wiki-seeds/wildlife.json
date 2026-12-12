@@ -1,0 +1,194 @@
+{
+ "source": "docs/wiki-wildlife (regenerate with scripts/build-wiki-seed.py)",
+ "pages": [
+  {
+   "slug": "wildlife-intro",
+   "title": "Introduction",
+   "category": "Wildlife",
+   "parent": null,
+   "content": "## Welcome to the Wildlife\n\nWalk a little slower and look around. Thirty new animals now live in Iekcorbar, next to the cows and sheep you already know. They are shy and rare, and each one has its own home: red deer in the forests, mallards on the river, fireflies over the swamp at night, crabs on the beach, elephants and zebras on the savanna - and in the bamboo thickets and snowy woods, the tanuki, the red-crowned crane, the golden koi and troops of macaques. New since spring: roos hopping the plains, an ostrich that outruns you, crocodiles that are logs with opinions, napping koalas, molehills (and once, a mole), rhinos in the dust, penguin colonies on the ice, a blow out in the deep ocean - orca - and red-bellied piranha shoals in the warm shallows, while scarlet macaws scream over the jungle canopy.\n\nThis is not about catching or fighting. It is about **finding, watching and recording**, like a naturalist with a field journal. No mods needed.\n\n### What you will do\n\n* **Explore.** Different biomes, different animals. Some come out only by day, some only at night, snails like rain.\n* **Watch.** Look at an animal through a spyglass for a moment and it is written in your Field Journal.\n* **Collect.** Each species is an advancement in the Wildlife tab, and some animals have a rare colouring that counts as a special find.\n* **Be gentle.** Deer run if you walk up to them, bears sleep at night and are calm until hurt. Learn how each animal behaves.\n\n### How the pages are organised\n\n**Wildlife** explains the journal and the advancements. **Species** lists every animal and where to look for it. **Breeding and Babies** explains how to raise young animals, and **Statues** how to build a stone version of any animal.\n\n### Good to know first\n\n* Nothing from the normal game was removed or replaced. Wildlife is only added.\n* Animals are scarce on purpose. If you see nothing, keep exploring and try another time of day.\n* A **name tag** keeps an animal in place, otherwise it wanders off when nobody is near.\n\n### Start here\n\n1. Craft a spyglass (copper ingot and amethyst shard).\n2. Read [Wildlife](/wiki?page=wildlife) to see how the journal works.\n3. Pick an animal from [Species](/wiki?page=wildlife-species) and go and find it.\n"
+  },
+  {
+   "slug": "wildlife",
+   "title": "Wildlife",
+   "category": "Wildlife",
+   "parent": null,
+   "content": "## Wildlife - shy animals to find and record\n\nIekcorbar's countryside has new animals living next to the familiar ones: deer in the forests, mallards on the rivers, fireflies over the swamps at night, crabs scuttling along the beach - and in the east, tanuki at dusk, cranes standing in the reeds, koi gliding under the surface and macaques chattering in the trees. They are **rare and shy**, and each species only lives in its own kind of place. Nothing vanilla was removed - cows, pigs and sheep are all still there.\n\n### How it works\n\n1. **Get a spyglass** (copper + amethyst shard, as in vanilla).\n2. **Find an animal** in the right biome. Some only come out by day, fireflies only at night, and snails like the rain. Shy species are also rarer in the wild.\n3. **Approach like a naturalist, not a hunter.** Deer, zebras, cranes and songbirds bolt when an upright or sprinting player gets close; a **sneaking, still** one may come near enough. Tortoises hide, hedgehogs curl - even from a friendly boot.\n4. **Watch it through the spyglass** until the dots fill. A calm species takes a second; a shy one up to four - and **from far away it goes twice as fast** while standing right in front of it takes twice as long. A bolted animal resets the meter.\n5. **Read your journal** with **/wildlife journal**, or craft a **Field Journal** (book + feather + wheat seeds) and right-click it. Species you haven't found yet show a hint - recorded ones show a **true fact** and a **myth** about the animal. Some of those facts surprise even old hands.\n\n### Rare looks\n\nNow and then an animal has a rare colouring - an albino deer, a blue morpho butterfly, a capybara wearing a yuzu. Spotting one gives its own (hidden) advancement and a mark in your journal.\n\n### Advancements\n\nOpen the advancement screen and look for the **Wildlife** tab: one advancement per species, one per rare look, and milestones for 5 species, 10 species, every species, your first rare find and 5 rare finds. There is also a separate **Zoo** tab with advancements for building your own zoo: placing props, building entrances, enclosures, comfort areas, paths and decorations.\n\n### Commands\n\n* **/wildlife** - open the Wildlife menu: every species (found ones show details and a click points you to the nearest one), your totals, and shortcuts to the journal, your dragons and the zoo help.\n* **/wildlife journal** - read your Field Journal.\n* **/wildlife stats [player]** - see how many species you have recorded.\n* **/wildlife list [filter]** - list all species and where they live.\n* **/wildlife find <species>** - find the nearest animal of that species.\n* **/wildlife tamed** - list your tamed dragons.\n\nSpawning, removal and server-side tweaks are staff-only commands and deliberately not listed here - report a stuck or misplaced animal in #support and staff will sort it out.\n\n### Zoo-builder\n\nBuild your own zoo with craftable decor props: doors, toilets, cobblestone paths, welcome/exit signs, flower boxes, picnic tables, parasols, first aid posts and brick walls. Place ticket kiosks, turnstiles and gates to create a working zoo with tickets. Animals can be kept on leads or with name tags. Statues of every animal can be crafted from stone and the animal's drop item.\n\n### Materials from the animals\n\nAdult animals that did not starve can leave a raw material behind: **ivory** (elephant), **antler** (deer), **bear pelt**, **crocodile hide**, **striped hide** (zebra), **kangaroo hide**, **ostrich**, **crane** and **macaw** plumes, **penguin down**, **rhino horn**, **koi scale**, **orca** and **piranha teeth**, and **brass scrap** from a steam dragon. A rare look drops double. Brewers use the koi scale in the Sakagura *Golden Koi Sake*; the Kitchen and Sakagura recognise all of them as ingredients.\n\n### Feeding in the zoo\n\nOnly animals that belong to someone (a name tag or a lead) get hungry; wild animals find their own food. Put food in a **feeding trough** (one kind at a time, up to 32): every few seconds it feeds the hungriest animal within six blocks that actually eats that food, and never one that is already well fed. Hunger is remembered across restarts. A starving kept animal slows down and drops nothing.\n\n### Graveyard spawning\n\nWraiths now spawn at night near graveyards (soul sand/soul soil clusters). They are sfeer-wezen: they drift, shed mist, moan softly and vanish at dawn. They are not in the Field Journal and cannot be bred.\n\n### Behaviour worth knowing\n\n* **Deer and lizards** run when you come close - sneak to get near.\n* **Hedgehogs and snails** curl up or hide in their shell; **tortoises** pull in their head and legs.\n* **Brown bears** are calm until you hurt them, sleep at night, eat sweet berries - and by day you may see one sit at the riverbank, fish a **salmon** out of the water and eat it on the spot.\n* **Wild boars** charge when they feel cornered.\n* **Butterflies** pollinate: they flutter over your wheat, carrots, potatoes and beetroots and ripen them a step faster, and flower patches near them spread themselves to bare grass. A field with butterflies visibly outgrows one without.\n* **Hunter's trophy**: an animal you have **recorded in your Field Journal first** sometimes leaves its own **statue** as a trophy when you take it down (rarer animals, bigger chance). The naturalist's deal: observe, then hunt.\n* **Capybaras** sometimes give a duck or a songbird a ride.\n* **Lizards** can drop their tail when hit (it grows back). **Crabs** sometimes drop a claw: hold a **Crab Claw** in your off hand to reach one block further.\n* A **name tag** keeps an animal around; unnamed wildlife wanders off when nobody is near. So does a **lead**: an animal you put on a lead stays.\n* Only adult bears and boars ever fight back. Every other animal is harmless, and so are their young.\n* **Young animals** exist too, and you can raise them: see [Breeding and Babies](/wiki?page=wildlife-breeding).\n\nSee [Wildlife Species](/wiki?page=wildlife-species) for where each animal lives.\n"
+  },
+  {
+   "slug": "wildlife-species",
+   "title": "Wildlife Species",
+   "category": "Wildlife",
+   "parent": null,
+   "content": "* [Species](/wiki?page=wildlife-species-species)\n* [Spirits and placed creatures](/wiki?page=wildlife-species-spirits-and-placed)\n"
+  },
+  {
+   "slug": "wildlife-species-species",
+   "title": "Species",
+   "category": "Wildlife",
+   "parent": "wildlife-species",
+   "content": "Since the November animal round, every species is drawn at its real-world size - an elephant is bigger than a door, a giraffe towers over players, a penguin is penguin-small, and babies are recognisably young. Zoo statues match their animal.\n\n| Animal | Where to look | When |\n|---|---|---|\n| Red Deer | forests, taiga, meadows, cherry groves | day and night |\n| Brown Bear | old taiga, dark forests | day and night (sleeps at night) |\n| Wild Boar | forests, dark forests, wooded badlands | day and night |\n| Mallard | rivers, swamps, mangroves | day and night |\n| Monarch Butterfly | flower forests, meadows, plains, cherry groves | by day |\n| Firefly | swamps, mangroves, forests | at night |\n| Garden Snail | damp forests, swamps (more in the rain) | day and night |\n| Hedgehog | forests, plains, meadows | day and night |\n| Capybara | jungle, swamp and mangrove riverbanks | day and night |\n| Tortoise | savannas, jungles, badlands | by day |\n| Wall Lizard | deserts, badlands, savannas, stony shores | by day |\n| Shore Crab | beaches, mangroves, stony shores | day and night |\n| Songbird (jay, cardinal, canary, sparrow) | forests, plains, meadows | by day |\n| Emperor Dragonfly | above rivers and swamps | by day |\n| African Elephant | savannas, in small herds | day and night |\n| Plains Zebra | savannas, in groups | day and night |\n| Red Kangaroo | plains, savanna edges | day and night |\n| Common Ostrich | savannas, deserts | by day |\n| Siamese Crocodile | swamps, jungles, mangroves | day and night |\n| Koala | jungle and bamboo, asleep | day and night |\n| European Mole | lawns and forest edges (follow the molehills) | day and night |\n| White Rhinoceros | savannas, at wallows | day and night |\n| Emperor Penguin | ice coasts and frozen shores | by day, in colonies |\n| Orca | the deep ocean | day and night, very rare |\n| Red-bellied Piranha | warm rivers and swamps | day and night, in shoals |\n| Scarlet Macaw | over the jungle | by day |\n| Tanuki | bamboo thickets, old forests | at night |\n| Red-Crowned Crane | swamps, marshes, river flats | day and night (always in pairs) |\n| Koi | rivers, swamp pools | day and night (in the water!) |\n| Japanese Macaque | bamboo, snowy forests | by day, in troops |\n\nThe **African Elephant** is the biggest animal around and the **Plains Zebra** always walks in a group. Both have a rare look too: a white elephant and a golden zebra. From the east come four more: the night-wandering **Tanuki** (rarely seen, charcoal-black on lucky nights), the stately **Red-Crowned Crane** that stays with its partner for life, the **Koi** gliding just under the surface (the all-gold one is the famous Golden Koi), and noisy troops of **Japanese Macaques** in the bamboo and snowy woods.\n\nAnd everywhere their own little rumours: a fresh **molehill** in the lawn means a **Mole** has been working below - see one of them and you are lucky. **Penguins** bray like donkeys on the ice, **koalas** sleep the day away, and a **crocodile** is exactly as still as it looks. Out in the deep ocean, an **Orca** surfaces so rarely that nobody plans on it; near the jungle water, a shimmering shoal of **Piranhas** is a reminder not to swim there hungry, and the **Scarlet Macaw** overhead will happily repeat back whatever you said about it.\n\nAnimals are scarce on purpose: if you don't see one, keep exploring - and try a different time of day.\n\nBack to [Wildlife Species](/wiki?page=wildlife-species)\n"
+  },
+  {
+   "slug": "wildlife-species-spirits-and-placed",
+   "title": "Spirits and placed creatures",
+   "category": "Wildlife",
+   "parent": "wildlife-species",
+   "content": "Not everything with a model is an animal. The **Wraith** is a floating, hooded shadow in a torn robe -\na creature of atmosphere for dark, quiet corners: a crypt, an old tower, a swamp at midnight. It never\nhunts and never flees; it drifts slowly up and down, sheds a little mist off its hem and a cold spark\nat its hood, moans softly when someone stands near, and it **vanishes when the morning comes** - it\nbelongs to the dark only.\n\nWraiths are deliberately outside everything that makes an animal an animal: they are **not in the Field\nJournal** (no page, no advancement, no spyglass record), they **cannot be bred** and have no babies,\nthere is **no spawn egg and no statue** for them, and **no recipe** anywhere makes one. They are placed\nby staff for special events (they are normally switched off in the wild-spawner\nconfig). So if you meet one, it was put there on purpose - enjoy the chill.\n\nBack to [Wildlife Species](/wiki?page=wildlife-species)\n"
+  },
+  {
+   "slug": "wildlife-breeding",
+   "title": "Breeding and Babies",
+   "category": "Wildlife",
+   "parent": null,
+   "content": "## Breeding and babies\n\nEvery animal can have young - even the bees and the songbirds. Raising them is slow on purpose.\n\n\n* [How to breed](/wiki?page=wildlife-breeding-how-to-breed)\n* [What to feed](/wiki?page=wildlife-breeding-what-to-feed)\n* [Babies](/wiki?page=wildlife-breeding-babies)\n* [Keep a baby small](/wiki?page=wildlife-breeding-keep-a-baby-small)\n* [Keeping your animals](/wiki?page=wildlife-breeding-keeping-your-animals)\n* [Good to know](/wiki?page=wildlife-breeding-good-to-know)\n"
+  },
+  {
+   "slug": "wildlife-breeding-how-to-breed",
+   "title": "How to breed",
+   "category": "Wildlife",
+   "parent": "wildlife-breeding",
+   "content": "1. **Right-click an adult with its food** (table below). Hearts appear: it is in love for 30 seconds.\n2. Do the same to **a second animal of the same kind** within a few blocks.\n3. The two walk to each other and **a baby appears**. Both parents need about 5 minutes before they can have another one.\n\nIf a lot of the same animal is already close by, the game says it is **too crowded** and nothing happens. That keeps farms small.\n\nBack to [Breeding and Babies](/wiki?page=wildlife-breeding)\n"
+  },
+  {
+   "slug": "wildlife-breeding-what-to-feed",
+   "title": "What to feed",
+   "category": "Wildlife",
+   "parent": "wildlife-breeding",
+   "content": "| Animal | Food |\n|---|---|\n| Red Deer | wheat, apples or carrots |\n| Brown Bear | sweet berries, salmon or honey |\n| Wild Boar | carrots, potatoes or beetroot |\n| Mallard, Songbird | seeds |\n| Monarch Butterfly | small flowers |\n| Firefly | glow berries |\n| Garden Snail | dried kelp or seagrass |\n| Hedgehog | mushrooms |\n| Capybara | melon slices or sugar cane |\n| Tortoise | seagrass |\n| Wall Lizard | spider eyes |\n| Shore Crab | cod or kelp |\n| Emperor Dragonfly | sugar |\n| African Elephant | wheat, sugar cane or apples |\n| Plains Zebra | wheat or hay bales |\n| Tanuki | sweet berries or apples |\n| Red-Crowned Crane | seeds or a fish |\n| Koi | kelp or a piece of bread |\n| Japanese Macaque | apples, carrots or potatoes |\n| Red Kangaroo | wheat, hay or carrots |\n| Common Ostrich | seeds |\n| Siamese Crocodile | fish or a piece of beef |\n| Koala | leaves or apples |\n| European Mole | spider eyes (it really eats grubs) |\n| White Rhinoceros | wheat, hay or melon |\n| Emperor Penguin | fish |\n| Orca | a big fish |\n| Red-bellied Piranha | any raw meat |\n| Scarlet Macaw | seeds or cocoa beans |\n\nBack to [Breeding and Babies](/wiki?page=wildlife-breeding)\n"
+  },
+  {
+   "slug": "wildlife-breeding-babies",
+   "title": "Babies",
+   "category": "Wildlife",
+   "parent": "wildlife-breeding",
+   "content": "A baby is **half the size**, with a big head, and it is harmless - even a bear cub or a boar piglet. It grows up after about 20 minutes. Feeding a baby its food makes it grow a little faster.\n\nBack to [Breeding and Babies](/wiki?page=wildlife-breeding)\n"
+  },
+  {
+   "slug": "wildlife-breeding-keep-a-baby-small",
+   "title": "Keep a baby small",
+   "category": "Wildlife",
+   "parent": "wildlife-breeding",
+   "content": "Give a baby a **golden dandelion** and it **stays a baby**. Give it another golden dandelion and it starts growing again. A baby kept small is yours: it stays where you left it, even when nobody is around.\n\nBack to [Breeding and Babies](/wiki?page=wildlife-breeding)\n"
+  },
+  {
+   "slug": "wildlife-breeding-keeping-your-animals",
+   "title": "Keeping your animals",
+   "category": "Wildlife",
+   "parent": "wildlife-breeding",
+   "content": "Wild animals wander off when nobody is near. A **name tag**, a **lead**, or a golden dandelion (for babies) keeps an animal for good. Perfect for a zoo.\n\nBack to [Breeding and Babies](/wiki?page=wildlife-breeding)\n"
+  },
+  {
+   "slug": "wildlife-breeding-good-to-know",
+   "title": "Good to know",
+   "category": "Wildlife",
+   "parent": "wildlife-breeding",
+   "content": "* A baby born next to its parents looks like them. Rare parents have a good chance of a rare baby.\n* A grown-up that was on a lead slips out of it and the lead drops to the ground.\n* Young animals now and then show up on their own in a bigger group.\n\nBack to [Breeding and Babies](/wiki?page=wildlife-breeding)\n"
+  },
+  {
+   "slug": "wildlife-statues",
+   "title": "Statues",
+   "category": "Wildlife",
+   "parent": null,
+   "content": "## Animal statues\n\nEvery animal can be placed as a **true-size statue**, in three versions: the animal, its **rare look** and a **baby**. They are decoration for your zoo or garden.\n\n\n* [Crafting](/wiki?page=wildlife-statues-crafting)\n* [Placing and moving](/wiki?page=wildlife-statues-placing-and-moving)\n"
+  },
+  {
+   "slug": "wildlife-statues-crafting",
+   "title": "Crafting",
+   "category": "Wildlife",
+   "parent": "wildlife-statues",
+   "content": "Craft them on a crafting table, no pattern needed. Use stone and the **item that animal drops** (the same one shown on its advancement):\n\n| Statue | Ingredients |\n|---|---|\n| Adult | 3 stone + the animal's item |\n| Baby | 2 stone + the animal's item |\n| Rare | 3 stone + the animal's item + 1 amethyst shard |\n\nFor example a deer statue is 3 stone and leather.\n\nBack to [Statues](/wiki?page=wildlife-statues)\n"
+  },
+  {
+   "slug": "wildlife-statues-placing-and-moving",
+   "title": "Placing and moving",
+   "category": "Wildlife",
+   "parent": "wildlife-statues",
+   "content": "* Right-click a block with the statue to place it. It turns to face you.\n* **Hit it a few times** to pick it up again.\n* The elephant statue is three blocks tall, so leave some room.\n\nStatues stand still; the real animals are found in the wild. They go well with the **Zoo** props: fences, gates, troughs and info boards.\n\nBack to [Statues](/wiki?page=wildlife-statues)\n"
+  },
+  {
+   "slug": "wildlife-dragons",
+   "title": "Steam Dragons",
+   "category": "Wildlife",
+   "parent": null,
+   "content": "## Steam Dragons\n\nA Steam Dragon is brass over an iron frame with a furnace ticking behind its ribs. It lives deep in the big caverns, and it can become your companion, your mount and your pack animal.\n\n\n* [Finding and taming](/wiki?page=wildlife-dragons-finding-and-taming)\n* [Commands for your dragon](/wiki?page=wildlife-dragons-commands-for-your-dragon)\n* [Riding](/wiki?page=wildlife-dragons-riding)\n* [The Dragon Whistle](/wiki?page=wildlife-dragons-the-dragon-whistle)\n* [Saddlebags](/wiki?page=wildlife-dragons-saddlebags)\n* [Hunger](/wiki?page=wildlife-dragons-hunger)\n* [Dyes - a new coat of paint](/wiki?page=wildlife-dragons-dyes-a-new-coat-of-paint)\n* [Eggs](/wiki?page=wildlife-dragons-eggs)\n* [Dragon Nests](/wiki?page=wildlife-dragons-dragon-nests)\n* [Name tags](/wiki?page=wildlife-dragons-name-tags)\n* [Good to know](/wiki?page=wildlife-dragons-good-to-know)\n"
+  },
+  {
+   "slug": "wildlife-dragons-finding-and-taming",
+   "title": "Finding and taming",
+   "category": "Wildlife",
+   "parent": "wildlife-dragons",
+   "content": "* You do not see it so much as hear it: follow the hiss through the large caves, far underground.\n* Feed it **coal or charcoal** (right-click). Each lump has a 35 % chance; the furnace decides when it trusts you.\n* A tamed dragon follows you, circles at a distance, and lands a few blocks away when you stand still.\n\nBack to [Steam Dragons](/wiki?page=wildlife-dragons)\n"
+  },
+  {
+   "slug": "wildlife-dragons-commands-for-your-dragon",
+   "title": "Commands for your dragon",
+   "category": "Wildlife",
+   "parent": "wildlife-dragons",
+   "content": "Look at your dragon (or stand close) and use:\n\n* **/wildlife pet** - a small menu: sit or stand, come here, rename, saddlebags and set free.\n* **/wildlife pet list** - your dragons and where they are.\n* **/wildlife pet sit | stand | come** - the same as the menu buttons.\n* **/wildlife pet name <name>** - give it a name (24 characters).\n* **/wildlife pet bag** - open the saddlebags.\n* **/wildlife pet release confirm** - set it free for good.\n\nSneak + right-click with an empty hand also makes it sit or stand.\n\nBack to [Steam Dragons](/wiki?page=wildlife-dragons)\n"
+  },
+  {
+   "slug": "wildlife-dragons-riding",
+   "title": "Riding",
+   "category": "Wildlife",
+   "parent": "wildlife-dragons",
+   "content": "Right-click with an empty hand to climb on. W/A/S/D steers where you look, space climbs, back descends, sprint is faster. With no input it hovers. You take no fall or wall damage on the saddle, and stepping off in mid-air gives you a soft landing (Slow Falling for a few seconds).\n\nBack to [Steam Dragons](/wiki?page=wildlife-dragons)\n"
+  },
+  {
+   "slug": "wildlife-dragons-the-dragon-whistle",
+   "title": "The Dragon Whistle",
+   "category": "Wildlife",
+   "parent": "wildlife-dragons",
+   "content": "Craft it from a **copper ingot, an iron nugget and a coal**. Right-click: every tamed dragon of yours in the same world flies to you, even one that was far away in an unloaded part of the world. Four seconds between whistles. A dragon in another world (such as the Nether) cannot come.\n\nBack to [Steam Dragons](/wiki?page=wildlife-dragons)\n"
+  },
+  {
+   "slug": "wildlife-dragons-saddlebags",
+   "title": "Saddlebags",
+   "category": "Wildlife",
+   "parent": "wildlife-dragons",
+   "content": "Right-click your dragon with a **chest** to fit saddlebags (nine slots). Open them with **/wildlife pet bag** or from the menu while the dragon is within eight blocks. The contents stay with the dragon through restarts. If the dragon dies, everything drops where it fell.\n\nBack to [Steam Dragons](/wiki?page=wildlife-dragons)\n"
+  },
+  {
+   "slug": "wildlife-dragons-hunger",
+   "title": "Hunger",
+   "category": "Wildlife",
+   "parent": "wildlife-dragons",
+   "content": "A dragon you keep gets hungry over time. Below half it flies slower, and when it is starving it is very slow. Feed it **coal** (right-click) to restore hunger. Coal also heals a hurt dragon. A well fed dragon (90 and up) flies a little faster. The menu shows its hunger.\n\nBack to [Steam Dragons](/wiki?page=wildlife-dragons)\n"
+  },
+  {
+   "slug": "wildlife-dragons-dyes-a-new-coat-of-paint",
+   "title": "Dyes - a new coat of paint",
+   "category": "Wildlife",
+   "parent": "wildlife-dragons",
+   "content": "Right-click your dragon with a dye to change its look:\n\n| Dye | Look |\n|---|---|\n| Orange | Brass (the original) |\n| Red | Sakagura |\n| Yellow | Kitchen |\n| Blue | Kura |\n| Green | Verdigris |\n\nIts name, saddlebags, hunger and owner stay. Rare looks (the gilded dragon) are not affected by dyes, and a dyed dragon loses its rare look.\n\nBack to [Steam Dragons](/wiki?page=wildlife-dragons)\n"
+  },
+  {
+   "slug": "wildlife-dragons-eggs",
+   "title": "Eggs",
+   "category": "Wildlife",
+   "parent": "wildlife-dragons",
+   "content": "Two tamed dragons that are fed coal at the same time lay a **Dragon Egg** instead of a baby. Carry it in your inventory: after about eight minutes (server setting) it hatches into a baby dragon that belongs to you. Only the owner of the parents can hatch the egg.\n\nYou can also make a **nest**: sneak and right-click a **hay block** with the egg. It rests on top of the straw and stays warm without you; it hatches when its keeper is around. Sneak + right-click the straw with an empty hand takes the egg back, and breaking the hay block frees it.\n\nBack to [Steam Dragons](/wiki?page=wildlife-dragons)\n"
+  },
+  {
+   "slug": "wildlife-dragons-dragon-nests",
+   "title": "Dragon Nests",
+   "category": "Wildlife",
+   "parent": "wildlife-dragons",
+   "content": "The **Dragon Nest** (a Relics prop: two hay blocks, two sticks, a copper ingot and a coal) is a warm straw nest with a brass egg in it. Dragons go looking for places like this.\n\n* **Wild dragons** that find a free nest within 64 blocks settle down near it.\n* **A tame dragon claims a nest** by landing on it while you rest nearby. One nest per dragon and one dragon per nest, so dragons never fight over one. A claimed nest is skipped by every other dragon.\n* Your dragon rests on its nest when you stand still close by, and **eggs are laid in your own nest** when two of your dragons breed near it.\n* Right-click a nest to see who lives there. **Sneak + right-click with an empty hand** lets it go (owner or staff).\n* A claim ends when the dragon dies or is set free, when the nest is broken, or when the dragon has stayed away for 14 days (server setting).\n\nBack to [Steam Dragons](/wiki?page=wildlife-dragons)\n"
+  },
+  {
+   "slug": "wildlife-dragons-name-tags",
+   "title": "Name tags",
+   "category": "Wildlife",
+   "parent": "wildlife-dragons",
+   "content": "A tame dragon shows its name (or \"<Owner>'s Dragon\") and its owner above the model. Look straight at a dragon and the action bar shows its hunger and whether it has a nest.\n\nBack to [Steam Dragons](/wiki?page=wildlife-dragons)\n"
+  },
+  {
+   "slug": "wildlife-dragons-good-to-know",
+   "title": "Good to know",
+   "category": "Wildlife",
+   "parent": "wildlife-dragons",
+   "content": "* A grown-up baby keeps its owner and saddlebags.\n* A dragon is made of brass: it cannot suffocate, drown or take fall damage. Fire and lava still hurt.\n* If you teleport far away (home, warp, tpa), your dragon follows if it was within about 40 blocks and is not sitting.\n\nBack to [Steam Dragons](/wiki?page=wildlife-dragons)\n"
+  }
+ ]
+}
