@@ -356,6 +356,9 @@ final class PartItems {
         smelt("zinc_ingot", MaterialType.RAW_ZINC, MaterialType.ZINC_INGOT);
         smelt("tin_ingot", MaterialType.RAW_TIN, MaterialType.TIN_INGOT);
         smelt("magnetite_ingot", MaterialType.RAW_MAGNETITE, MaterialType.MAGNETITE_INGOT);
+        addRecipe("magnet", createMaterial(MaterialType.MAGNET, 1),
+                new Object[]{1, new String[]{"P P", " M ", " S "}, 'P', MaterialType.IRON_PLATE,
+                        'M', MaterialType.MAGNET_CORE, 'S', Material.STICK});
         addRecipe("reed_rope", createMaterial(MaterialType.REED_ROPE, 1),
                 new Object[]{1, new String[]{"FF"}, 'F', MaterialType.REED_FIBRE});
         addRecipe("reed_thatch", createMaterial(MaterialType.REED_THATCH, 1),

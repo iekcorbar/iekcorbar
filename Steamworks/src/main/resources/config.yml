@@ -69,6 +69,16 @@ ores:
     vein-size: 5
 magnetism:
   enabled: true
+  # Smart Item Attraction (hand magnet): per-player toggle, gentle velocity pull.
+  magnet:
+    enabled: true
+    radius: 10
+    speed: 0.35
+    max-items-per-tick: 16
+    particles: true
+    sound: true
+    sound-cooldown-ticks: 20
+    pull-other-players-items: false
 reeds:
   enabled: false
   patches-per-chunk: 2

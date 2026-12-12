@@ -335,7 +335,7 @@
    "title": "Steamworks Recipes",
    "category": "Steamworks",
    "parent": null,
-   "content": "## Crafting recipes\nRows are the crafting grid from top to bottom; \"-\" is an empty slot. Steamworks parts and materials (shaft, cogwheel, plates...) must be the real Steamworks item, not plain paper. The complete, honest recipe browser is **/zukan**; the vanilla recipe book shows a Steamworks recipe once you have crafted it for real (it used to reveal them early with blank-paper icons - since November it behaves the vanilla way again).\nThis page is generated from the plugin's own recipe table - run `node scripts/build-recipes-data.js && python -I scripts/build-wiki-recipes-md.py` after recipe changes.\n\n\n* [Materials](/wiki?page=steamworks-recipes-materials)\n* [Power and transmission](/wiki?page=steamworks-recipes-power-and-transmission)\n* [Machines](/wiki?page=steamworks-recipes-machines)\n* [Moving items](/wiki?page=steamworks-recipes-moving-items)\n* [Karakuri Arm](/wiki?page=steamworks-recipes-karakuri-arm)\n* [Trains](/wiki?page=steamworks-recipes-trains)\n* [Oil](/wiki?page=steamworks-recipes-oil)\n* [Tools](/wiki?page=steamworks-recipes-tools)\n* [Smelting](/wiki?page=steamworks-recipes-smelting)\n"
+   "content": "## Crafting recipes\nRows are the crafting grid from top to bottom; \"-\" is an empty slot. Steamworks parts and materials (shaft, cogwheel, plates...) must be the real Steamworks item, not plain paper. All recipes also show up in your recipe book.\nThis page is generated from the plugin's own recipe table - run `node scripts/build-recipes-data.js && python -I scripts/build-wiki-recipes-md.py` after recipe changes.\n\n\n* [Materials](/wiki?page=steamworks-recipes-materials)\n* [Power and transmission](/wiki?page=steamworks-recipes-power-and-transmission)\n* [Machines](/wiki?page=steamworks-recipes-machines)\n* [Moving items](/wiki?page=steamworks-recipes-moving-items)\n* [Karakuri Arm](/wiki?page=steamworks-recipes-karakuri-arm)\n* [Trains](/wiki?page=steamworks-recipes-trains)\n* [Oil](/wiki?page=steamworks-recipes-oil)\n* [Tools](/wiki?page=steamworks-recipes-tools)\n* [Other](/wiki?page=steamworks-recipes-other)\n* [Smelting](/wiki?page=steamworks-recipes-smelting)\n"
   },
   {
    "slug": "steamworks-recipes-materials",
@@ -349,7 +349,7 @@
    "title": "Power and transmission",
    "category": "Steamworks",
    "parent": "steamworks-recipes",
-   "content": "| Item | Grid | Makes |\n|---|---|---|\n| Shaft | andesite alloy / andesite alloy | 8 |\n| Cogwheel | any planks / shaft | 1 |\n| Large Cogwheel | any planks / any planks / shaft | 1 |\n| Large Cogwheel | any planks / cogwheel | 1 |\n| Gearbox | - cogwheel / cogwheel andesite casing cogwheel / - cogwheel | 1 |\n| Hand Crank | any planks any planks any planks / - andesite alloy | 1 |\n| Water Wheel | any planks any planks any planks / any planks shaft any planks / any planks any planks any planks | 1 |\n| Windmill | any wool / slabs / shaft | 1 |\n| Steam Boiler | copper plate tank copper plate / copper plate blast furnace copper plate / copper plate copper plate copper plate | 1 |\n| Steam Engine | golden plate / andesite alloy / copper block | 1 |\n| Speed Gauge | compass / andesite casing | 1 |\n| Speed Gauge | stress gauge | 1 |\n| Stress Gauge | speed gauge | 1 |\n| Clutch | andesite casing / shaft / redstone | 1 |\n| Sprocket | andesite casing iron nugget / iron nugget iron nugget | 1 |\n| Gearshift | andesite casing / cogwheel / redstone | 1 |\n| Whistle | golden plate / copper ingot | 1 |\n\nBack to [Steamworks Recipes](/wiki?page=steamworks-recipes)\n"
+   "content": "| Item | Grid | Makes |\n|---|---|---|\n| Shaft | andesite alloy / andesite alloy | 8 |\n| Cogwheel | any planks / shaft | 1 |\n| Large Cogwheel | any planks / any planks / shaft | 1 |\n| Large Cogwheel | any planks / cogwheel | 1 |\n| Gearbox | - cogwheel / cogwheel andesite casing cogwheel / - cogwheel | 1 |\n| Hand Crank | any planks any planks any planks / - andesite alloy | 1 |\n| Water Wheel | any planks any planks any planks / any planks shaft any planks / any planks any planks any planks | 1 |\n| Windmill | any wool / slabs / shaft | 1 |\n| Steam Boiler | copper plate tank copper plate / copper plate blast furnace copper plate / copper plate copper plate copper plate | 1 |\n| Steam Engine | golden plate / andesite alloy / copper block | 1 |\n| Speed Gauge | compass / andesite casing | 1 |\n| Speed Gauge | stress gauge | 1 |\n| Stress Gauge | speed gauge | 1 |\n| Clutch | andesite casing / shaft / redstone | 1 |\n| Sprocket | andesite casing iron nugget / iron nugget iron nugget | 1 |\n| Gearshift | andesite casing / cogwheel / redstone | 1 |\n| Whistle | copper ingot iron nugget coal | 1 |\n\nBack to [Steamworks Recipes](/wiki?page=steamworks-recipes)\n"
   },
   {
    "slug": "steamworks-recipes-machines",
@@ -392,6 +392,13 @@
    "category": "Steamworks",
    "parent": "steamworks-recipes",
    "content": "| Item | Grid | Makes |\n|---|---|---|\n| Wrench | - iron ingot iron ingot / stick iron ingot / stick | 1 |\n| Dowsing Rod | - copper ingot / - stick / stick | 1 |\n| Canister | - tin ingot / tin ingot - tin ingot / tin ingot tin ingot tin ingot | 2 |\n\nBack to [Steamworks Recipes](/wiki?page=steamworks-recipes)\n"
+  },
+  {
+   "slug": "steamworks-recipes-other",
+   "title": "Other",
+   "category": "Steamworks",
+   "parent": "steamworks-recipes",
+   "content": "| Item | Grid | Makes |\n|---|---|---|\n| Deployer | iron plate / cogwheel / pipe | 1 |\n| Harvester | iron plate / cogwheel / iron plate | 1 |\n| Item Filter | iron plate / pipe | 1 |\n| Plateau Wagon | iron plate - iron plate / any planks iron plate any planks / - minecart | 1 |\n| Plough | iron plate / cogwheel | 1 |\n| Reed Rope | reed fibre reed fibre | 1 |\n| Reed Thatch | reed reed / reed reed | 1 |\n| Roller | iron plate / iron plate / iron plate | 1 |\n| Sieve | iron plate / cogwheel | 1 |\n| Tank Wagon | any planks - any planks / any planks tank any planks / - minecart | 1 |\n\nBack to [Steamworks Recipes](/wiki?page=steamworks-recipes)\n"
   },
   {
    "slug": "steamworks-recipes-smelting",
@@ -447,7 +454,7 @@
    "title": "Magnetite",
    "category": "Steamworks",
    "parent": "steamworks-magnetism",
-   "content": "Magnetite Ore (and its deepslate variant) appears in veins between Y -32 and 48. It needs an **iron pickaxe or better**; Fortune gives more and Silk Touch gives the ore block itself. Smelt Raw Magnetite into a **Magnetite Ingot** in a furnace or blast furnace.\n\nA **Magnet Core** is mixed from one Magnetite Ingot, one Copper Ingot and one Redstone Dust in a heated kettle. It is the base of the magnetic machines.\n\nBack to [Steamworks Magnetism](/wiki?page=steamworks-magnetism)\n"
+   "content": "Magnetite Ore (and its deepslate variant) appears in veins between Y -32 and 48. It needs an **iron pickaxe or better**; Fortune gives more and Silk Touch gives the ore block itself. Smelt Raw Magnetite into a **Magnetite Ingot** in a furnace or blast furnace.\n\nA **Magnet Core** is mixed from one Magnetite Ingot, one Copper Ingot and one Redstone Dust in a heated kettle. It is the base of the magnetic machines.\n\n### Smart Item Attraction\n\nCraft a **Magnet** from a Magnet Core, two Iron Plates and a stick. Right-click it to switch it on or off — every player has their own independent magnet. While it is on, dropped items within **10 blocks** (configurable) drift gently toward you, one smooth step at a time: no teleporting, just a soft sparkle trail and a quiet chime as the pull starts. By default only your own dropped items are attracted; other players' loot stays where it lies.\n\nBack to [Steamworks Magnetism](/wiki?page=steamworks-magnetism)\n"
   },
   {
    "slug": "steamworks-magnetism-what-is-coming",

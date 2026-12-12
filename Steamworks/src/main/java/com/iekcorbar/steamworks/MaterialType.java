@@ -40,6 +40,7 @@ public enum MaterialType {
     RAW_MAGNETITE("Raw Magnetite", "Smelt or blast it into a magnetite ingot."),
     MAGNETITE_INGOT("Magnetite Ingot", "The magnetic cousin of an iron ingot."),
     MAGNET_CORE("Magnet Core", "The heart of every magnetic machine."),
+    MAGNET("Magnet", "Right-click: toggle item attraction on/off.", "Only pulls your own dropped items."),
     REED("Reed", "Cut from reed fields growing near water."),
     REED_FIBRE("Reed Fibre", "Ground from reeds in a millstone."),
     REED_PAPER("Reed Paper", "Sturdy paper made from reed fibre and water."),

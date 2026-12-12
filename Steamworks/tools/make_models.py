@@ -1539,6 +1539,18 @@ def reed_items():
     return [reed, fibre, paper, rope, thatch] + stages
 
 
+def magnet_item():
+    # hand magnet: a red horseshoe core in a brass frame, small enough to hold
+    m = Model("sw_magnet", 1.0)
+    m.cube("left", (-5.0, -4.0, -2.0), (-2.0, 4.0, 2.0), "red")
+    m.cube("right", (2.0, -4.0, -2.0), (5.0, 4.0, 2.0), "red")
+    m.cube("bridge", (-4.0, 3.0, -2.0), (4.0, 5.0, 2.0), "red")
+    m.cube("tip_l", (-5.0, -5.0, -2.0), (-2.0, -3.0, 2.0), "steel")
+    m.cube("tip_r", (2.0, -5.0, -2.0), (5.0, -3.0, 2.0), "steel")
+    m.cube("band", (-2.0, 1.0, -2.4), (2.0, 2.4, 2.4), "brass")
+    return m
+
+
 def build():
     parts = [shaft(), cogwheel(), large_cogwheel(), gearbox(), hand_crank(), water_wheel(),
              gauge_body("sw_speed_gauge_body", "brass"), gauge_body("sw_stress_gauge_body", "copper"),
@@ -1640,6 +1652,7 @@ def build():
     # 12-12: magnetite + reed items. APPEND ONLY - the U() counter is deterministic,
     # inserting earlier would rewrite every existing .bbmodel in git.
     parts += magnetite_items() + reed_items()
+    parts.append(magnet_item())   # 12-12 phase 2: Smart Item Attraction, append-only
     return parts
 
 

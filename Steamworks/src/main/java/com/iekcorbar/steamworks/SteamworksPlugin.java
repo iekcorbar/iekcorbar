@@ -35,6 +35,7 @@ public final class SteamworksPlugin extends JavaPlugin implements KineticsHost {
     private Trains trains;
     private Ores ores;
     private Reeds reeds;
+    private Magnets magnets;
     private Decor decor;
     private DecorShapes shapes;
     private Oil oil;
@@ -88,6 +89,9 @@ public final class SteamworksPlugin extends JavaPlugin implements KineticsHost {
         reeds = new Reeds(this);
         reeds.load(getConfig().getConfigurationSection("reeds"));
         getServer().getPluginManager().registerEvents(reeds, this);
+        magnets = new Magnets(this);
+        magnets.load();
+        getServer().getPluginManager().registerEvents(magnets, this);
         decor = new Decor(this);
         decor.registerRecipes();
         getServer().getPluginManager().registerEvents(decor, this);
@@ -192,6 +196,7 @@ getServer().getServicesManager().register(java.util.function.Function.class, (ja
 
         getServer().getScheduler().runTaskTimer(this, () -> {
             if (kinetics.tick % 2 == 0) checkRedstone();
+            magnets.tick(kinetics.tick);
             kinetics.tick();
             trains.tick(kinetics.tick);
             oil.tick(kinetics.tick);
@@ -339,6 +344,7 @@ getServer().getServicesManager().register(java.util.function.Function.class, (ja
         crushers.load(new File(getDataFolder(), "machines.yml"));
         ores.load(getConfig().getConfigurationSection("ores"));
         reeds.load(getConfig().getConfigurationSection("reeds"));
+        magnets.load();
         for (org.bukkit.World w : getServer().getWorlds()) {
             for (org.bukkit.Chunk c : w.getLoadedChunks()) reeds.reloadChunk(c);
         }

@@ -10,6 +10,10 @@ Magnetite Ore (and its deepslate variant) appears in veins between Y -32 and 48.
 
 A **Magnet Core** is mixed from one Magnetite Ingot, one Copper Ingot and one Redstone Dust in a heated kettle. It is the base of the magnetic machines.
 
+### Smart Item Attraction
+
+Craft a **Magnet** from a Magnet Core, two Iron Plates and a stick. Right-click it to switch it on or off — every player has their own independent magnet. While it is on, dropped items within **10 blocks** (configurable) drift gently toward you, one smooth step at a time: no teleporting, just a soft sparkle trail and a quiet chime as the pull starts. By default only your own dropped items are attracted; other players' loot stays where it lies.
+
 ## What is coming
 
 Magnetism is being added in stages:
